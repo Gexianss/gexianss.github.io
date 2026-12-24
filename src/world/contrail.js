@@ -1,8 +1,8 @@
-// 列車離開星球後留下的凝結尾。
+// 車子離開火星後留下的尾煙，越遠越散。
 // 幾千團小煙沿著航線排開：剛噴出來時是兩道細而亮的線，越久越寬、越淡、越散，最後消失。
 // 寬度以螢幕像素計算，所以鏡頭從星球拉到銀河，煙的粗細都合理。
 import * as THREE from 'three';
-import { V, draw, softDot } from './kit.js';
+import { PAL, V, draw, softDot } from './kit.js';
 
 const PUFFS = 5200;
 const LIFE = 0.44; // 一團煙從噴出到散掉，佔整條航線的比例
@@ -76,8 +76,8 @@ const fragmentShader = `
 export function makeContrail(scene) {
   const uniforms = {
     map: { value: smokeTexture() },
-    cold: { value: new THREE.Color('#b4c0dc') },
-    hot: { value: new THREE.Color('#f4f3ee') },
+    cold: { value: new THREE.Color(PAL.smoke) },
+    hot: { value: new THREE.Color(PAL.hot) },
     head: { value: 0 },
     time: { value: 0 },
     life: { value: LIFE },
@@ -99,7 +99,7 @@ export function makeContrail(scene) {
   smoke.frustumCulled = false;
   smoke.visible = false;
 
-  // 最前端：列車遠去的燈
+  // 最前端：車子遠去的燈
   const lamp = new THREE.Sprite(
     new THREE.SpriteMaterial({
       map: softDot,

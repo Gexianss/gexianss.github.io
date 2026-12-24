@@ -1,6 +1,8 @@
-import { useParams, Link, Navigate } from 'react-router-dom';
+import { useParams, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
+import { useLang } from '../../hooks/useLang.js';
+import Link from '../common/LocalLink.jsx';
 import FixedUI from '../layout/FixedUI.jsx';
 import Tag from '../common/Tag.jsx';
 import Reveal from '../common/Reveal.jsx';
@@ -10,8 +12,9 @@ import styles from './WorkDetail.module.css';
 export default function WorkDetail() {
   const { slug } = useParams();
   const { t } = useTranslation();
+  const { to } = useLang();
   const idx = works.findIndex((w) => w.slug === slug);
-  if (idx === -1) return <Navigate to="/" replace />;
+  if (idx === -1) return <Navigate to={to('/')} replace />;
   const work = works[idx];
   const prev = works[(idx - 1 + works.length) % works.length];
   const next = works[(idx + 1) % works.length];

@@ -15,6 +15,12 @@
   opacity: 1;
 }
 
+/* 換星球：轉場（Voyage）蓋上來之後才拆掉舊的世界 */
+.home[data-flying] .stage {
+  opacity: 0;
+  transition: opacity 0.3s 0.3s;
+}
+
 .stage canvas {
   display: block;
   width: 100%;
@@ -124,7 +130,7 @@
 }
 
 .track p.kind {
-  color: var(--color-accent);
+  color: var(--planet-pale);
   font-size: 14px;
   margin: 0 0 8px;
 }
@@ -134,110 +140,75 @@
   transition: opacity 0.6s;
 }
 
-/* 3D 星球接手句點的位置 */
-.home[data-ready] .dot {
+/* 3D 星球接手句點的位置。換星球的途中也要藏著，不然會看到一個圓圈閃過 */
+.home[data-ready] .dot,
+.home[data-flying] .dot {
   opacity: 0;
+}
+
+/* 三站的文字卡片：跟最寬的那行一樣寬（標題可能比內文長），右下角才有得對齊 */
+.track .card {
+  display: grid;
+  width: fit-content;
+  max-width: none;
+}
+
+.card > p {
+  max-width: 400px;
+}
+
+/* 中文左右切齊，右緣才是一直線；英文會拉出大空隙，維持靠左 */
+:lang(zh-Hant) .card {
+  text-align: justify;
 }
 
 .acts {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 10px;
   margin-top: 24px;
 }
 
-/* 按鈕是厚紙車票：兩側有缺口、底紋是青海波，滑過去會被剪票鉗剪一個口 */
-@property --punch {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0;
+.card .acts {
+  align-items: flex-end;
 }
 
-.btn,
-.guide p {
-  --paper: #22345f;
-  --print: #e6ebf7;
-  --wave: rgba(169, 193, 242, 0.13);
-  --seigaiha: radial-gradient(
-    circle at 50% 100%,
-    transparent 4px,
-    var(--wave) 4px 5px,
-    transparent 5px 8px,
-    var(--wave) 8px 9px,
-    transparent 9px
-  );
-
-  background:
-    var(--seigaiha) 0 0 / 20px 10px,
-    var(--seigaiha) 10px 5px / 20px 10px,
-    var(--paper);
-  color: var(--print);
-}
-
-.btn {
+/* 卡片的右下角：靠右對齊最寬的那行字，位置比車票低一點 */
+.enter {
   pointer-events: auto;
-  position: relative;
   display: inline-flex;
-  align-items: center;
-  min-height: 48px;
-  padding: 0 22px;
+  align-items: flex-end;
+  gap: 7px;
+  min-height: 44px;
+  margin: 0 -3px -10px auto; /* 圖示右邊有 3px 留白，補回來才會切齊 */
+  padding: 0;
   border: 0;
-  border-radius: 3px;
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-decoration: none;
+  background: none;
+  color: var(--planet-pale);
+  font-size: 13px;
+  line-height: 17px;
+  letter-spacing: 0.08em;
   white-space: nowrap;
-  mask:
-    radial-gradient(circle 5px at 0 50%, transparent 96%, #000),
-    radial-gradient(circle 5px at 100% 50%, transparent 96%, #000),
-    radial-gradient(circle var(--punch) at calc(100% - 24px) 100%, transparent 96%, #000);
-  mask-composite: intersect;
-  transition:
-    transform 0.28s cubic-bezier(0.3, 1.6, 0.5, 1),
-    --punch 0.16s 0.06s,
-    filter 0.2s;
 }
 
-/* 主要的那張：紙白車票，右邊有撕線和箭頭 */
-.primary {
-  --paper: #ece5d6;
-  --print: #262420;
-  --wave: rgba(45, 77, 142, 0.15);
-
-  padding-right: 58px;
-  font: 600 16px / 1 var(--font-serif);
-  letter-spacing: 0.1em;
+.enter svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.25s;
 }
 
-.primary::before {
-  content: '';
-  position: absolute;
-  inset: 7px 40px 7px auto;
-  border-left: 2px dotted rgba(45, 77, 142, 0.55);
+.enter:hover {
+  color: var(--color-ink);
 }
 
-.primary::after {
-  content: '';
-  position: absolute;
-  top: calc(50% - 5px);
-  right: 16px;
-  width: 9px;
-  height: 9px;
-  border: solid #2d4d8e;
-  border-width: 2px 2px 0 0;
-  transform: rotate(45deg);
-}
-
-.btn:hover {
-  --punch: 7px;
-
-  transform: translateY(-3px) rotate(-1.4deg);
-  filter: brightness(1.06);
-}
-
-.btn:active {
-  transform: none;
+.enter:hover svg {
+  transform: translateX(3px);
 }
 
 .home :focus-visible {
@@ -332,8 +303,7 @@
   pointer-events: none;
 }
 
-/* 第一人稱的說明列是一整張車票：左邊票面寫說明，右邊的票根是離開按鈕。
-   撕線上下的缺口由兩邊各剪四分之一個圓，合起來剛好是半圓 */
+/* 第一人稱的說明列：一整張車票，右半張票根是離開 */
 .guide {
   display: flex;
   pointer-events: auto;
@@ -342,52 +312,13 @@
   filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.35));
 }
 
-.guide p {
-  --paper: #ece5d6;
-  --print: #262420;
-  --wave: rgba(45, 77, 142, 0.13);
-
-  display: flex;
-  align-items: center;
-  margin: 0;
-  text-wrap: balance;
-  padding: 13px 24px 13px 26px;
-  border-radius: 3px 0 0 3px;
-  mask:
-    radial-gradient(circle 5px at 0 50%, transparent 96%, #000),
-    radial-gradient(circle 6px at 100% 0, transparent 96%, #000),
-    radial-gradient(circle 6px at 100% 100%, transparent 96%, #000);
-  mask-composite: intersect;
+.home .track {
+  transition: opacity 0.35s;
 }
 
-.guide .btn {
-  min-height: 50px;
-  padding: 0 24px;
-  border-radius: 0 3px 3px 0;
-  transform-origin: 0 100%;
-  mask:
-    radial-gradient(circle 6px at 0 0, transparent 96%, #000),
-    radial-gradient(circle 6px at 0 100%, transparent 96%, #000),
-    radial-gradient(circle 5px at 100% 50%, transparent 96%, #000);
-  mask-composite: intersect;
-}
-
-.guide .btn::before {
-  content: '';
-  position: absolute;
-  inset: 9px auto 9px 0;
-  border-left: 2px dotted rgba(236, 229, 214, 0.6);
-}
-
-/* 滑過去：票根被撕開一點 */
-.guide .btn:hover {
-  transform: translateX(5px) rotate(2.5deg);
-}
-
-/* 缺口是用 mask 剪的，會把外側的焦點框一起剪掉，所以畫在票面裡 */
-.home .btn:focus-visible {
-  outline-color: var(--print);
-  outline-offset: -6px;
+.home[data-flying] .track,
+.home[data-flying] .moons {
+  opacity: 0 !important; /* 蓋過 3D 世界每一幀寫的 inline 值 */
 }
 
 @media (max-width: 1100px) and (min-width: 820px) {
@@ -434,14 +365,6 @@
   .acts {
     gap: 8px;
     margin-top: 14px;
-  }
-
-  .btn {
-    padding-left: 16px;
-  }
-
-  .btn:not(.primary) {
-    padding-right: 16px;
   }
 
   .track .hero,
@@ -495,22 +418,12 @@
   .inside {
     bottom: 20px;
   }
-
-  .guide p {
-    padding: 10px 16px 10px 18px;
-    font-size: 13px;
-  }
-
-  .guide .btn:not(.primary) {
-    padding: 0 18px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .stage,
   .dot,
   .tip,
-  .btn,
   .track::before {
     transition: none;
   }

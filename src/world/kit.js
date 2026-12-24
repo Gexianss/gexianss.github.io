@@ -17,49 +17,37 @@ export const rnd = (a = 1, b) => {
 };
 export const pick = (a) => a[Math.floor(rnd(a.length))];
 
-// 沿用網站 tokens.css 深色模式的暖墨、紙白、靛藍；其他顏色都是這三個的深淺，只多一個燈光的暖黃
-export const PAL = {
-  bg: '#1c1b19',
-  ink: '#edeae3',
-  accent: '#7e9cd8',
-  sea: '#1b2c59',
-  shore: '#8b9ecf',
-  land: '#535b77',
-  hill: '#7f89ab',
-  tree: '#5f7fc0',
-  tree2: '#3c5a9c',
-  wall: '#cfc8ba',
-  roof: '#2a3a66',
-  window: '#ffd98f',
-  cloud: '#c3cde6',
-  rail: '#a49d8d',
-  stone: '#6a645a',
-};
-// 戶外材質
-export const T = {};
-for (const k of ['tree', 'tree2', 'wall', 'roof', 'cloud', 'rail', 'stone']) {
-  T[k] = new THREE.MeshStandardMaterial({ color: PAL[k], roughness: 0.9 });
-}
-T.window = new THREE.MeshBasicMaterial({ color: PAL.window });
+// 目前這顆星球的配色（各星球資料夾裡的 palette.js），加上兩邊共用的底色與文字色
+export const PAL = { bg: '#1c1b19', ink: '#edeae3' };
+// 戶外材質：每顆星球用到的不一樣，由 setPalette 建立
+export const T = { window: new THREE.MeshBasicMaterial({ color: '#ffd98f' }) };
 const S = (color, o) => new THREE.MeshStandardMaterial({ color, roughness: 0.8, ...o });
-// 房間裡的材質
+// 室內材質。main／light／deep／leaf／led 跟著星球換色
 export const W = {
   wood: S('#8f7657'),
   woodD: S('#5d4a37'),
   paper: S('#e8e1d3'),
   white: S('#f6f3ec'),
   ink: S('#262420'),
-  indigo: S('#2d4d8e'),
-  sky: S('#7e9cd8'),
-  night: S('#1c2747'),
+  main: S('#2d4d8e'),
+  light: S('#7e9cd8'),
+  deep: S('#1c2747'),
   leaf: S('#4c6cad'),
-  metal: S('#a9a59b', { roughness: 0.4, metalness: 0.3 }),
+  metal: S('#a9a59b', { roughness: 0.8, metalness: 0.1 }),
   brass: S('#c8a565', { roughness: 0.4, metalness: 0.4 }),
   yolk: S('#e2b25c'),
   steelD: S('#4b4a48', { roughness: 0.5 }),
   lamp: new THREE.MeshBasicMaterial({ color: '#ffdf9f' }),
   led: new THREE.MeshBasicMaterial({ color: '#a9c1f2' }),
 };
+function setPalette(palette) {
+  Object.assign(PAL, palette);
+  for (const name in palette.outdoor) {
+    T[name] = new THREE.MeshStandardMaterial({ color: palette.outdoor[name], roughness: 0.92 });
+  }
+  for (const name of ['main', 'light', 'deep', 'leaf']) W[name].color.set(palette[name]);
+  W.led.color.set(palette.tint);
+}
 
 export const group = (parent, x = 0, y = 0, z = 0) => {
   const g = new THREE.Group();
@@ -89,6 +77,14 @@ export const cyl = (p, r1, r2, h, mat, x, y, z, seg = 24) =>
   mesh(p, new THREE.CylinderGeometry(r1, r2, h, seg), mat, x, y, z);
 export const ball = (p, r, mat, x, y, z, sx = 1, sy = 1, sz = 1) =>
   mesh(p, new THREE.SphereGeometry(r, 24, 16).scale(sx, sy, sz), mat, x, y, z);
+/* 兩點之間拉一根棍子 */
+export function rod(parent, a, b, r, mat, r2 = r, seg = 8) {
+  const d = b.clone().sub(a);
+  const m = mesh(parent, new THREE.CylinderGeometry(r2, r, d.length(), seg), mat);
+  m.position.copy(a).addScaledVector(d, 0.5);
+  m.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize());
+  return m;
+}
 export const live = (o) => {
   o.userData.live = true;
   return o;
@@ -216,8 +212,9 @@ export const runTweens = (dt) => {
   }
 };
 
-/* 重新建立世界之前歸零，不留上一次的補間和貼圖 */
-export function resetKit() {
+/* 重新建立世界之前歸零，不留上一次的補間和貼圖，並換上這顆星球的配色 */
+export function resetKit(palette) {
+  setPalette(palette);
   seed = SEED;
   tweens.clear();
   redraws.clear();

@@ -10,13 +10,13 @@
   justify-content: center;
   text-decoration: none;
   border-radius: 50%;
-  background: var(--color-accent);
+  background: var(--color-brand);
 }
 
 .logoGlyph {
   width: 100%;
   height: 100%;
-  stroke: var(--color-on-accent);
+  stroke: var(--color-on-brand);
 }
 
 .nav {
@@ -69,6 +69,31 @@
 
 .pill:hover {
   border-color: var(--color-accent);
+}
+
+.fly {
+  display: inline-flex;
+  align-items: center;
+}
+
+.short {
+  display: none;
+}
+
+.fly i {
+  width: 11px;
+  height: 11px;
+  margin-right: 7px;
+  border-radius: 50%;
+}
+
+/* 小星球用的是「要去的那一顆」的顏色，不是目前主題的主色 */
+.fly i[data-planet='mars'] {
+  background: radial-gradient(circle at 35% 30%, #f0b184, #a9492a 70%);
+}
+
+.fly i[data-planet='earth'] {
+  background: radial-gradient(circle at 35% 30%, #b9cdf6, #2d4d8e 70%);
 }
 
 .github {
@@ -124,6 +149,33 @@
     padding: 3px 9px;
     font-size: 10px;
     letter-spacing: 0.04em;
+  }
+
+  /* 位置不夠：只留小星球和名字 */
+  .long {
+    display: none;
+  }
+
+  .short {
+    display: inline;
+  }
+}
+
+/* 英文版比較長，擠一點 */
+@media (max-width: 400px) {
+  .nav {
+    gap: 7px;
+  }
+}
+
+/* 更窄：小星球只留圖示 */
+@media (max-width: 380px) {
+  .fly .short {
+    display: none;
+  }
+
+  .fly i {
+    margin-right: 0;
   }
 }
 

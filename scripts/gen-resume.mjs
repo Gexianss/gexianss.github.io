@@ -3,8 +3,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 const zh = JSON.parse(readFileSync('src/i18n/zh.json', 'utf8'));
 const en = JSON.parse(readFileSync('src/i18n/en.json', 'utf8'));
 const { works } = await import('../src/data/works.js');
-
-const SITE = 'https://gexianss.github.io';
+const { SITE, PAGES, address, metaOf } = await import('../src/site/pages.js');
 
 // 「2026.07 — 至今」→ 在職中不輸出 endDate（JSON Resume 規範）
 const toDate = (s) => (/^\d{4}\.\d{2}$/.test(s) ? s.replace('.', '-') : undefined);
@@ -53,9 +52,11 @@ const llms = `# ${zh.resume.title}（Chang Wei-Shan）— ${zh.resume.subtitle.s
 ${zh.resume.summary}
 
 ## 網站結構
-- ${SITE}/ — 首頁（橫向 slider：自介、作品、聯絡）
+- ${SITE}/ — 首頁（自介、作品、聯絡）
 - ${SITE}/resume — 完整履歷（經歷時間軸＋技能表）
 - ${works.map((w) => `${SITE}/works/${w.slug} — ${zh.works[w.slug].title}：${zh.works[w.slug].desc}`).join('\n- ')}
+
+英文版在 ${SITE}/en/ 底下，網址其餘部分相同。
 
 ## 機器可讀資料
 - ${SITE}/resume.json — JSON Resume 標準格式的完整履歷
@@ -65,8 +66,7 @@ ${zh.resume.summary}
 - GitHub: https://github.com/Gexianss
 `;
 
-// robots.txt + sitemap.xml（與 works 同源，永不漂移）
-const routes = ['/', '/resume', ...works.map((w) => `/works/${w.slug}`)];
+// robots.txt + sitemap.xml（頁面清單來自 src/site/pages.js）
 const robots = `User-agent: *
 Allow: /
 
@@ -76,9 +76,17 @@ Allow: /
 
 Sitemap: ${SITE}/sitemap.xml
 `;
+const urls = Object.entries({ zh, en }).flatMap(([lang, dict]) =>
+  PAGES.map((page) => {
+    const links = metaOf(page, lang, dict).alternates.map(
+      ([code, href]) => `    <xhtml:link rel="alternate" hreflang="${code}" href="${href}"/>`,
+    );
+    return `  <url>\n    <loc>${SITE}${address(page, lang)}</loc>\n${links.join('\n')}\n  </url>`;
+  }),
+);
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${routes.map((r) => `  <url><loc>${SITE}${r}</loc></url>`).join('\n')}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${urls.join('\n')}
 </urlset>
 `;
 

@@ -12,11 +12,7 @@ const LANGS = [
   { code: 'en', dict: en, expHead: 'Experience', skillHead: 'Skills' },
 ];
 
-const esc = (s) =>
-  String(s)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 function template({ dict, expHead, skillHead }) {
   const r = dict.resume;
@@ -73,7 +69,7 @@ function template({ dict, expHead, skillHead }) {
     --ink-muted: rgba(43, 42, 38, 0.66);
     --ink-faint: rgba(43, 42, 38, 0.5);
     --line: rgba(43, 42, 38, 0.18);
-    --accent: #2d4d8e;
+    --accent: #a9492a;
     --serif: 'Noto Serif TC', serif;
     --sans: 'Noto Sans TC', sans-serif;
   }

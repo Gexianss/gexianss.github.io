@@ -1,6 +1,6 @@
 /* 日系個人網站 Design Tokens — 單一事實來源 */
 
-/* 淺色模式（預設） */
+/* 主色由星球決定（data-theme）。底色是深是淺（data-tone）：首頁都是深的；內頁火星深、地球淺 */
 :root {
   /* 色彩 — 基底 */
   --color-bg: #f7f4ef; /* 米白底 */
@@ -10,10 +10,14 @@
   --color-ink-faint: rgba(43, 42, 38, 0.45);
   --color-line: rgba(43, 42, 38, 0.15);
 
-  /* 色彩 — 強調（靛藍） */
-  --color-accent: #2d4d8e;
-  --color-accent-soft: rgba(45, 77, 142, 0.14);
+  /* 色彩 — 強調。顏色來自下面的星球 */
+  --color-accent: var(--planet-deep);
+  --color-accent-soft: color-mix(in srgb, var(--color-accent) 14%, transparent);
   --color-on-accent: #ffffff;
+
+  /* 圓形圖示與開場簾幕：不管深底淺底都用星球的深色配白，跟 PWA 圖示一致 */
+  --color-brand: var(--planet-deep);
+  --color-on-brand: #ffffff;
 
   /* 字型 */
   --font-serif: 'Noto Serif TC', serif; /* 標題、姓名、區塊名 */
@@ -48,19 +52,38 @@
   --shadow-card-hover: 0 8px 20px rgba(43, 42, 38, 0.13);
 }
 
-/* 深色模式 */
-[data-theme='dark'] {
+/* 深底 */
+[data-tone='dark'] {
   --color-bg: #1c1b19; /* 墨黑帶暖 */
   --color-surface: #26241f;
   --color-ink: #edeae3; /* 暖白文字 */
   --color-ink-muted: rgba(237, 234, 227, 0.62);
   --color-ink-faint: rgba(237, 234, 227, 0.45);
   --color-line: rgba(237, 234, 227, 0.15);
-  --color-accent: #7e9cd8;
-  --color-accent-soft: rgba(126, 156, 216, 0.13);
+  --color-accent: var(--planet-bright);
   --color-on-accent: #1c1b19;
   --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.3);
   --shadow-card-hover: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+/* 星球：每一顆的主色。3D 世界裡的配色在 src/world/<星球>/palette.js */
+:root,
+[data-theme='mars'] {
+  --planet-deep: #a9492a; /* 用在淺底 */
+  --planet-bright: #ef9360; /* 用在深底，也是內頁滑鼠煙霧的顏色 */
+  --planet-pale: #ffc79f; /* 用在 3D 畫面上的小字 */
+  --ticket: #6b2b19; /* 車票：票面、印字、撕線 */
+  --ticket-print: #fbeadd;
+  --ticket-line: 156, 68, 38;
+}
+
+[data-theme='earth'] {
+  --planet-deep: #2d4d8e;
+  --planet-bright: #7e9cd8;
+  --planet-pale: #b9cdf6;
+  --ticket: #22345f;
+  --ticket-print: #e6ebf7;
+  --ticket-line: 45, 77, 142;
 }
 
 /* 動畫尊重使用者偏好 */

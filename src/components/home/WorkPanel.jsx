@@ -1,19 +1,22 @@
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
+import { useLang } from '../../hooks/useLang.js';
 import Tag from '../common/Tag.jsx';
 import styles from './WorkPanel.module.css';
 
 export default function WorkPanel({ work, id }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { to } = useLang();
+  const open = () => navigate(to(`/works/${work.slug}`));
   return (
     <section
       id={id}
       className={`panel ${styles.work}`}
-      onClick={() => navigate(`/works/${work.slug}`)}
+      onClick={open}
       role="link"
       tabIndex={0}
-      onKeyDown={(e) => e.key === 'Enter' && navigate(`/works/${work.slug}`)}
+      onKeyDown={(e) => e.key === 'Enter' && open()}
     >
       <div className={styles.row}>
         <div>

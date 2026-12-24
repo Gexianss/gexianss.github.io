@@ -1,0 +1,230 @@
+/* 消失點：目的地在這裡，星光從這裡往外射，交通工具往這裡飛 */
+.voyage {
+  --goal-x: 66%;
+  --goal-y: 38%;
+
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  overflow: hidden;
+  background: radial-gradient(
+    circle at var(--goal-x) var(--goal-y),
+    color-mix(in srgb, var(--planet-deep) 34%, #100f0e),
+    #100f0e 46%
+  );
+  animation: fade-in 0.5s backwards; /* 不能用 both：播完還佔著 opacity，抵達的淡出就不會動 */
+  transition: opacity 0.45s 0.55s; /* 等目的地填滿畫面才淡出 */
+}
+
+.voyage[data-arriving] {
+  opacity: 0;
+}
+
+.space > i {
+  position: absolute;
+  left: var(--goal-x);
+  top: var(--goal-y);
+  width: 230vmax;
+  height: 230vmax;
+  margin: -115vmax;
+  background: var(--streaks) center / contain no-repeat;
+  animation: rush 1.5s linear infinite;
+  will-change: transform, opacity;
+}
+
+.space > i + i {
+  rotate: 47deg;
+  animation-delay: -0.5s;
+}
+
+.space > i + i + i {
+  rotate: 101deg;
+  animation-delay: -1s;
+}
+
+/* 目的地：遠遠一個點，越來越近；抵達時整顆迎面而來 */
+.goal {
+  position: absolute;
+  left: var(--goal-x);
+  top: var(--goal-y);
+  width: 78vmin;
+  height: 78vmin;
+  margin: -39vmin;
+  transition: transform 0.8s cubic-bezier(0.45, 0, 0.75, 0.35);
+}
+
+.voyage[data-arriving] .goal {
+  transform: scale(8);
+}
+
+.goal img {
+  width: 100%;
+  height: 100%;
+  animation: approach 5s cubic-bezier(0.3, 0.1, 0.5, 1) both;
+  will-change: transform;
+}
+
+/* 交通工具：從左下衝進來，抵達時加速縮進目的地 */
+.ride {
+  position: absolute;
+  left: 33%;
+  top: 63%;
+  width: min(38vw, 560px);
+  transform: translate(-50%, -50%);
+  transition: transform 0.5s cubic-bezier(0.55, 0, 0.8, 0.45);
+}
+
+.voyage[data-arriving] .ride {
+  transform: translate(calc(33vw - 50%), calc(-25vh - 50%)) scale(0.02);
+}
+
+.ride div {
+  animation: launch 1.3s cubic-bezier(0.15, 0.75, 0.25, 1) both;
+  will-change: transform;
+}
+
+.ride img {
+  position: relative;
+  display: block;
+  width: 100%;
+  animation: hum 2.6s ease-in-out infinite alternate;
+}
+
+/* 兩道尾光，往來時的方向拖得很長 */
+.ride s {
+  position: absolute;
+  left: 20%;
+  top: 66%;
+  width: 70vw;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #fff, var(--trail) 4%, transparent 78%);
+  box-shadow: 0 0 18px 1px color-mix(in srgb, var(--trail) 55%, transparent);
+  transform-origin: 0 50%;
+  rotate: 152deg;
+  animation: burn 0.9s ease-out both;
+}
+
+.ride s:nth-child(2) {
+  left: 4%;
+  top: 56%;
+}
+
+/* 尾光是出發那顆星球的顏色 */
+.ride[data-from='mars'] {
+  --trail: #ff6a3d;
+
+  width: min(30vw, 440px);
+}
+
+.ride[data-from='earth'] {
+  --trail: #7ea8ff;
+}
+
+/* 只給螢幕報讀器：飛往哪裡 */
+.spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rush {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+
+  30% {
+    opacity: 0.85;
+  }
+
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+@keyframes approach {
+  from {
+    transform: scale(0.04);
+  }
+
+  to {
+    transform: scale(0.62);
+  }
+}
+
+@keyframes launch {
+  from {
+    transform: translate(-70vw, 42vh) scale(2.1);
+  }
+}
+
+@keyframes hum {
+  from {
+    transform: translate(-3px, 3px);
+  }
+
+  to {
+    transform: translate(4px, -4px);
+  }
+}
+
+@keyframes burn {
+  from {
+    scale: 0 1;
+  }
+}
+
+/* 窄螢幕：目的地在上、交通工具在中間偏下 */
+@media (max-width: 819px), (max-aspect-ratio: 85/100) {
+  .voyage {
+    --goal-x: 68%;
+    --goal-y: 29%;
+  }
+
+  .goal {
+    width: 92vmin;
+    height: 92vmin;
+    margin: -46vmin;
+  }
+
+  .ride,
+  .ride[data-from='mars'] {
+    left: 40%;
+    top: 60%;
+    width: 62vw;
+  }
+
+  .voyage[data-arriving] .ride {
+    transform: translate(calc(28vw - 50%), calc(-31vh - 50%)) scale(0.02);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .space,
+  .ride {
+    display: none;
+  }
+
+  .goal {
+    transition: none;
+  }
+
+  .goal img {
+    animation: none;
+    transform: scale(0.4);
+  }
+
+  .voyage[data-arriving] .goal {
+    transform: none;
+  }
+}

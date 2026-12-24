@@ -1,45 +1,7 @@
-import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
-
-const SITE = 'https://gexianss.github.io';
-
-// 從 i18n 字典生成 schema.org/Person 結構化資料，build/dev 時 inline 進 <head>。
-// 與履歷同源，姓名/職稱/技能改了會自動同步。
-function personJsonLd() {
-  return {
-    name: 'inject-person-jsonld',
-    transformIndexHtml() {
-      const zh = JSON.parse(readFileSync('src/i18n/zh.json', 'utf8'));
-      const en = JSON.parse(readFileSync('src/i18n/en.json', 'utf8'));
-      // 有 note 的分組（例如由 AI 撰寫的語言）不算本人專長，不列入 knowsAbout
-      const skills = [
-        ...new Set(zh.resume.skillGroups.filter((g) => !g.note).flatMap((g) => g.items.split(' · '))),
-      ];
-      const person = {
-        '@context': 'https://schema.org',
-        '@type': 'Person',
-        name: zh.resume.title,
-        alternateName: en.resume.title,
-        jobTitle: zh.resume.subtitle.split(/[／/]/)[0].trim(),
-        description: zh.resume.summary,
-        email: zh.contact.email,
-        url: SITE,
-        sameAs: ['https://github.com/Gexianss'],
-        knowsAbout: skills,
-      };
-      return [
-        {
-          tag: 'script',
-          attrs: { type: 'application/ld+json' },
-          children: JSON.stringify(person),
-          injectTo: 'head',
-        },
-      ];
-    },
-  };
-}
+import prerender from './scripts/prerender.mjs';
 
 export default defineConfig({
   server: {
@@ -48,7 +10,7 @@ export default defineConfig({
   },
   plugins: [
     react(),
-    personJsonLd(),
+    prerender(),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['llms.txt', 'resume.json'],
@@ -60,14 +22,15 @@ export default defineConfig({
         start_url: '/',
         display: 'standalone',
         background_color: '#1C1B19',
-        theme_color: '#2D4D8E',
+        theme_color: '#A9492A',
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,png,json,txt}'],
+        globPatterns: ['**/*.{js,css,html,png,webp,json,txt}'],
+        globIgnores: ['404.html'],
         runtimeCaching: [{
           urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/,
           handler: 'CacheFirst',

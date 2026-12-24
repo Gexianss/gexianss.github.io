@@ -5,7 +5,7 @@ os.makedirs('public/icons', exist_ok=True)
 # 雙圈徽記 + 中央 </>，與站上 BrandMark.jsx 同造型
 HTML = """
 <!DOCTYPE html><html><head><style>
-body {{ margin:0; }} .icon {{ width:{s}px; height:{s}px; background:#2D4D8E; border-radius:{r}px;
+body {{ margin:0; }} .icon {{ width:{s}px; height:{s}px; background:#A9492A; border-radius:{r}px;
 display:flex; align-items:center; justify-content:center; }}
 svg {{ width:80%; height:80%; }}
 .st {{ fill:none; stroke:#F7F4EF; stroke-linecap:round; stroke-linejoin:round; }}

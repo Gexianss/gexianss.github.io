@@ -1,0 +1,195 @@
+/* 車票：全站按鈕的共同樣式。厚紙、兩側有缺口、底紋是青海波，滑過去會被剪票鉗剪一個口。
+   ticket        一般的票，星球的深色
+   ticket main   主要的票：跟背景對比最強的顏色，右邊有撕線和箭頭
+   ticket small  小一號，用在選單
+   note + stub   一整張票撕成兩半：左邊寫說明，右邊是票根按鈕 */
+@property --punch {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0;
+}
+
+.ticket,
+.note {
+  --paper: var(--ticket);
+  --print: var(--ticket-print);
+  --wave: color-mix(in srgb, var(--planet-pale) 13%, transparent);
+  --seigaiha: radial-gradient(
+    circle at 50% 100%,
+    transparent 4px,
+    var(--wave) 4px 5px,
+    transparent 5px 8px,
+    var(--wave) 8px 9px,
+    transparent 9px
+  );
+
+  background:
+    var(--seigaiha) 0 0 / 20px 10px,
+    var(--seigaiha) 10px 5px / 20px 10px,
+    var(--paper);
+  color: var(--print);
+}
+
+.ticket {
+  --arrow: 9px; /* 箭頭大小，撕線的位置跟著算 */
+
+  pointer-events: auto;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 3px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  white-space: nowrap;
+  mask:
+    radial-gradient(circle 5px at 0 50%, transparent 96%, #000),
+    radial-gradient(circle 5px at 100% 50%, transparent 96%, #000),
+    radial-gradient(circle var(--punch) at calc(100% - 24px) 100%, transparent 96%, #000);
+  mask-composite: intersect;
+  transition:
+    transform 0.28s cubic-bezier(0.3, 1.6, 0.5, 1),
+    --punch 0.16s 0.06s,
+    filter 0.2s;
+}
+
+/* 深底用紙白的票，淺底用星球深色的票 */
+.main,
+.note {
+  --paper: #ece5d6;
+  --print: #262420;
+  --wave: rgba(var(--ticket-line), 0.15);
+  --tear: rgb(var(--ticket-line));
+}
+
+.main {
+  padding-right: 58px;
+  font: 600 16px / 1 var(--font-serif);
+  letter-spacing: 0.1em;
+}
+
+.main::before {
+  content: '';
+  position: absolute;
+  inset: 7px calc(var(--arrow) + 31px) 7px auto;
+  border-left: 2px dotted var(--tear);
+  opacity: 0.55;
+}
+
+.main::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - var(--arrow) / 2 - 0.5px);
+  right: 16px;
+  width: var(--arrow);
+  height: var(--arrow);
+  border: solid var(--tear);
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+
+[data-tone='light'] .main {
+  --paper: var(--ticket);
+  --print: var(--ticket-print);
+  --wave: color-mix(in srgb, var(--planet-pale) 13%, transparent);
+  --tear: var(--planet-pale);
+}
+
+.small {
+  --arrow: 6px;
+
+  min-height: 34px;
+  padding: 0 46px 0 16px;
+  font-size: 14px;
+  letter-spacing: 0.05em;
+}
+
+.ticket:hover {
+  --punch: 7px;
+
+  transform: translateY(-3px) rotate(-1.4deg);
+  filter: brightness(1.06);
+}
+
+/* 目前就在這一頁：票已經剪過了 */
+.ticket[aria-current] {
+  --punch: 7px;
+}
+
+.ticket:active {
+  transform: none;
+}
+
+/* 缺口是用 mask 剪的，會把外側的焦點框一起剪掉，所以畫在票面裡 */
+.ticket:focus-visible {
+  outline: 2px solid var(--print);
+  outline-offset: -6px;
+}
+
+/* ── 撕成兩半的票：撕線上下的缺口由兩邊各剪四分之一個圓，合起來剛好是半圓 ── */
+.note {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 13px 24px 13px 26px;
+  border-radius: 3px 0 0 3px;
+  text-wrap: balance;
+  mask:
+    radial-gradient(circle 5px at 0 50%, transparent 96%, #000),
+    radial-gradient(circle 6px at 100% 0, transparent 96%, #000),
+    radial-gradient(circle 6px at 100% 100%, transparent 96%, #000);
+  mask-composite: intersect;
+}
+
+.stub {
+  min-height: 50px;
+  padding: 0 24px;
+  border-radius: 0 3px 3px 0;
+  transform-origin: 0 100%;
+  mask:
+    radial-gradient(circle 6px at 0 0, transparent 96%, #000),
+    radial-gradient(circle 6px at 0 100%, transparent 96%, #000),
+    radial-gradient(circle 5px at 100% 50%, transparent 96%, #000);
+  mask-composite: intersect;
+}
+
+.stub::before {
+  content: '';
+  position: absolute;
+  inset: 9px auto 9px 0;
+  border-left: 2px dotted rgba(236, 229, 214, 0.6);
+}
+
+/* 滑過去：票根被撕開一點 */
+.stub:hover {
+  transform: translateX(5px) rotate(2.5deg);
+}
+
+@media (max-width: 819px), (max-aspect-ratio: 85/100) {
+  .ticket:not(.small, .main) {
+    padding: 0 16px;
+  }
+
+  .main:not(.small) {
+    padding-left: 16px;
+  }
+
+  .note {
+    padding: 10px 16px 10px 18px;
+    font-size: 13px;
+  }
+
+  .stub.ticket {
+    padding: 0 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticket {
+    transition: none;
+  }
+}

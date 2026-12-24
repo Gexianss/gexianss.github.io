@@ -1,5 +1,24 @@
 {
-  "nav": { "resume": "Resume", "works": "Works", "contact": "Contact", "lang": "中", "themeDark": "Dark ◐", "themeLight": "Light ◑" },
+  "meta": {
+    "role": "AI Product Engineer · Frontend",
+    "home": {
+      "title": "Chang Wei-Shan | AI Product Engineer & Frontend Engineer, Taiwan",
+      "description": "Chang Wei-Shan is an AI product engineer in Taiwan with a frontend engineering background, building AI agent products with Vue 3 and React. Resume, projects and contact."
+    },
+    "resume": {
+      "title": "Resume | Chang Wei-Shan, AI Product Engineer & Frontend Engineer",
+      "description": "Nearly 3 years of development experience, from frontend engineer to AI agent platform work. Vue 3, React, WebSocket, Node.js, GCP, Claude Code and Codex. PDF available."
+    },
+    "noodle-pos": {
+      "title": "Noodle POS: restaurant ordering and ticket printing | Chang Wei-Shan",
+      "description": "A point-of-sale system built for a real noodle shop: counter ordering, three-ticket kitchen printing and a daily report dashboard. React, Node.js and ESC/POS, done solo."
+    },
+    "project-handbook": {
+      "title": "project-handbook: a Claude Code plugin | Chang Wei-Shan",
+      "description": "An open-source Claude Code plugin that scans a project for health, dependencies and test gaps, interviews you for the rest, and writes a handbook for people and for AI."
+    }
+  },
+  "nav": { "resume": "Resume", "works": "Works", "contact": "Contact", "lang": "中", "flyTo": "Fly to {{planet}}", "planets": { "earth": "Earth", "mars": "Mars" } },
   "hero": {
     "greet": "Hello — I'm",
     "name": "Chang Wei-Shan",
@@ -111,9 +130,24 @@
   },
   "reveal": { "aria": "Loading" },
   "home": {
+    "earth": {
+      "canvas": "A tiny Earth, where a train passes a studio, a noodle shop and an observatory",
+      "ride": "Board the train",
+      "rideShort": "Board",
+      "rideHint": "Drag to look out the window. Scroll down to move on.",
+      "leaveRide": "Get off",
+      "leaveRoom": "Leave the room"
+    },
+    "mars": {
+      "canvas": "Mars, with three tipis and a stainless steel pickup following its own tyre tracks",
+      "ride": "Drive the Cybertruck",
+      "rideShort": "Drive",
+      "rideHint": "Drag to look around. Scroll down to drive on.",
+      "leaveRide": "Get out",
+      "leaveRoom": "Leave the tipi"
+    },
     "role": "AI product engineer with a frontend background. Taiwan, remote-first.",
     "scroll": "Scroll down, toward the full stop",
-    "canvas": "A tiny planet with a railway and three miniature rooms",
     "planet": {
       "title": [
         "Every repetitive task",
@@ -155,24 +189,21 @@
     },
     "shop": {
       "kind": "Second stop: side project",
-      "text": "An ordering and ticket-printing system built for a real noodle shop: counter ordering, three-ticket kitchen printing and a daily report dashboard. Done solo, from interviews to thermal printer integration.",
-      "order": "Order noodles"
+      "text": "An ordering and ticket-printing system built for a real noodle shop: counter ordering, three-ticket kitchen printing and a daily report dashboard. Done solo, from interviews to thermal printer integration."
     },
     "tower": {
       "kind": "Third stop: open-source Claude Code plugin",
-      "text": "It scans a project for health, dependencies and test gaps, interviews you for what the code can't say, then writes a handbook. One source, readable by people and by AI.",
-      "scan": "Run a scan"
+      "text": "It scans a project for health, dependencies and test gaps, interviews you for what the code can't say, then writes a handbook. One source, readable by people and by AI."
     },
     "contact": "Have an idea, an opening, or just want to talk about building with AI? Write to me.",
     "enter": "Step inside",
     "more": "About this work",
-    "ride": "Board the train",
-    "leaveRide": "Get off",
-    "leaveRoom": "Leave the room",
-    "rideHint": "Drag to look out the window. Scroll down to move on.",
     "roomHint": "Drag to look around. Click the floor to walk, or click things to try them."
   },
   "scene": {
+    "map": "Mars: three camps",
+    "taiwan": "Taiwan",
+    "twin": { "earth": "That's Mars. Fly there", "mars": "That's Earth. Fly there" },
     "signs": [
       "Studio",
       "Noodle Shop",

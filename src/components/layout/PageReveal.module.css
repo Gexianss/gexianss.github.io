@@ -2,7 +2,7 @@
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: var(--color-accent);
+  background: var(--color-brand);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -17,7 +17,7 @@
 .badge {
   width: 96px;
   height: 96px;
-  stroke: var(--color-on-accent);
+  stroke: var(--color-on-brand);
 }
 
 /* loading 時中央 </> 順時針緩緩旋轉（雙圈不動） */

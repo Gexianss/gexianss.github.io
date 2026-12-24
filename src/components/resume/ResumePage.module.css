@@ -188,6 +188,14 @@
 }
 
 /* 直接列印頁面時隱藏下載按鈕（真正的 PDF 由預生成檔提供） */
+
+/* 頁尾是星球，貼著底邊 */
+@media (max-width: 1240px) {
+  .page {
+    padding-bottom: 0;
+  }
+}
+
 @media print {
   .download {
     display: none;

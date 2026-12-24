@@ -1,8 +1,8 @@
-// 句點的光暈：遠看時星球就是名字後面那個「。」，外面一團慢慢飄的藍霧，沒有實心的邊。
+// 句點的光暈：遠看時火星就是名字後面那個「。」，外面一團慢慢飄的霧，沒有實心的邊。
 // 一張永遠面向鏡頭的平面，形狀全部由著色器畫。
 import * as THREE from 'three';
 import { PAL } from './kit.js';
-import { R } from './planet.js';
+import { R } from './ground.js';
 
 const REACH = 9; // 霧最遠畫到星球半徑的幾倍
 
@@ -53,8 +53,8 @@ const fragmentShader = `
 
 export function makeGlow(scene) {
   const uniforms = {
-    tint: { value: new THREE.Color(PAL.accent) },
-    pale: { value: new THREE.Color('#dfe8ff') },
+    tint: { value: new THREE.Color(PAL.glow) },
+    pale: { value: new THREE.Color(PAL.pale) },
     time: { value: 0 },
     power: { value: 0 },
   };

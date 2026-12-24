@@ -2,6 +2,7 @@ import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import FixedUI from '../layout/FixedUI.jsx';
+import PlanetBackdrop from '../layout/PlanetBackdrop.jsx';
 import SectionHead from '../common/SectionHead.jsx';
 import Reveal from '../common/Reveal.jsx';
 import styles from './ResumePage.module.css';
@@ -22,7 +23,7 @@ export default function ResumePage() {
       exit={{ opacity: 0 }}
       transition={{ duration: 0.4 }}
     >
-      <FixedUI />
+      <FixedUI showGithub={false} />
       <Reveal as="header" className={styles.header}>
         <div className={styles.titleRow}>
           <h1 className={styles.name}>
@@ -112,6 +113,7 @@ export default function ResumePage() {
           </tbody>
         </table>
       </Reveal>
+      <PlanetBackdrop />
     </motion.main>
   );
 }

@@ -1,0 +1,43 @@
+/* 固定在左下角，只露出右上那一塊；內容欄在它右邊，不會疊到字 */
+.corner {
+  position: fixed;
+  z-index: -1;
+  left: 0;
+  bottom: 0;
+  width: min(44vw, 640px);
+  aspect-ratio: 1;
+  transform: translate(-46%, 46%);
+  pointer-events: none;
+}
+
+.planet {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* 旁邊沒有空位時改放在頁尾，像地平線一樣露出上半部 */
+@media (max-width: 1240px) {
+  .corner {
+    position: relative;
+    left: 50%;
+    width: min(86vw, 520px);
+    height: min(38vw, 230px);
+    margin-top: 56px;
+    aspect-ratio: auto;
+    transform: translateX(-50%);
+    overflow: clip;
+  }
+
+  .planet {
+    height: auto;
+    aspect-ratio: 1;
+  }
+}
+
+@media print {
+  .corner {
+    display: none;
+  }
+}

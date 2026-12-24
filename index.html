@@ -1,27 +1,44 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-theme="dark">
+<html lang="zh-Hant" data-theme="mars" data-tone="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- 首次繪製前先套用主題，避免 loading 簾幕閃一下另一個主題的藍。
-         須與 useTheme.jsx 同邏輯：首頁固定 dark，內頁看 localStorage、沒值就 light -->
+    <!-- build 時由 scripts/prerender.mjs 換成每一頁自己的標題、描述與結構化資料 -->
+    <!-- meta -->
+    <title>張溦珊</title>
+    <meta name="description" content="" />
+    <link rel="canonical" href="https://gexianss.github.io/" />
+    <!-- /meta -->
+    <!-- 首次繪製前先套用主題，避免 loading 簾幕閃一下另一顆星球的顏色。
+         須與 useTheme.jsx 同邏輯：星球看 localStorage、沒值就火星；底色只有地球的內頁是淺的 -->
     <script>
       (function () {
+        document.documentElement.className = 'js';
         try {
-          var t = location.pathname === '/' ? 'dark' : localStorage.getItem('theme') || 'light';
-          document.documentElement.dataset.theme = t;
+          var root = document.documentElement.dataset;
+          if (localStorage.getItem('planet') !== 'earth') return;
+          root.theme = 'earth';
+          if (!/^\/(en\/?)?$/.test(location.pathname)) root.tone = 'light';
         } catch (e) {}
       })();
     </script>
-    <meta name="description" content="張溦珊 — AI 產品工程師，前端出身。Vue 3、React、AI Agent 產品與多 Agent 協作開發。" />
-    <meta property="og:title" content="張溦珊｜AI 產品工程師" />
-    <meta property="og:description" content="履歷與作品集：Noodle POS、project-handbook。" />
     <!-- 機器可讀履歷與 AI 導覽，讓讀 HTML 的工具直接找到 -->
     <link rel="alternate" type="application/json" href="/resume.json" title="履歷（JSON Resume 格式）" />
     <link rel="alternate" type="text/plain" href="/llms.txt" title="AI 導覽（llms.txt）" />
+    <!-- #static 是給不執行 JavaScript 的讀者看的內文；有 JavaScript 時先藏起來，等 React 換掉 -->
+    <style>
+      .js #static {
+        display: none;
+      }
+      #static {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 8vh 6vw;
+        line-height: 1.9;
+      }
+    </style>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;600&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet" />
-    <title>張溦珊｜AI 產品工程師</title>
   </head>
   <body>
     <div id="root"></div>

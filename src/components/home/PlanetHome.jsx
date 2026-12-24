@@ -1,97 +1,69 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
+import Link from '../common/LocalLink.jsx';
 import FixedUI from '../layout/FixedUI.jsx';
 import PageReveal from '../layout/PageReveal.jsx';
 import ui from '../layout/FixedUI.module.css';
+import Voyage from './Voyage.jsx';
+import { usePlanetWorld } from './usePlanetWorld.js';
+import ticket from '../common/Ticket.module.css';
 import styles from './PlanetHome.module.css';
 
-// 錨點對應第幾站，跟平面版首頁用同一組 id
-const ANCHORS = { works: 3, contact: 5 };
+// 走進房間：跟畫面互動的動作，層級比連結低，所以只是小字加一個進門的圖示
+function EnterButton({ children, onClick }) {
+  return (
+    <button className={styles.enter} onClick={onClick}>
+      {children}
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <path d="M11 3.5h4.5v13H11M2.5 10h9M8.5 6.5 12 10l-3.5 3.5" />
+      </svg>
+    </button>
+  );
+}
 
-// 3D 首頁的 React 層：文字、按鈕、無障礙語意。畫面與捲動都在 src/world/。
+// 3D 首頁的 React 層：文字、按鈕、無障礙語意。
+// 世界怎麼載入、怎麼換星球在 usePlanetWorld；畫面與捲動在 src/world/。
 export default function PlanetHome({ onFail }) {
-  const { t, i18n } = useTranslation();
-  const { hash } = useLocation();
-  const [world, setWorld] = useState(null); // createWorld() 的回傳值，載入完成前是 null
-  const [view, setView] = useState(null); // 'room' | 'ride' | null
-  const [rideable, setRideable] = useState(false);
-  const stage = useRef(null);
-  const spacer = useRef(null);
-  const track = useRef(null);
-  const moonList = useRef(null);
-  const tip = useRef(null);
-
-  useEffect(() => {
-    let gone = false;
-    let made = null;
-    const restoration = window.history.scrollRestoration;
-    window.history.scrollRestoration = 'manual';
-
-    // three.js 只有首頁用得到，拆成獨立檔案
-    import('../../world/createWorld.js')
-      .then(({ createWorld }) => {
-        if (gone) return;
-        made = createWorld({
-          stage: stage.current,
-          spacer: spacer.current,
-          sections: [...track.current.children],
-          dots: [...track.current.querySelectorAll('[data-dot]')],
-          moonList: moonList.current,
-          tip: tip.current,
-          t: i18n.t.bind(i18n),
-          onView: setView,
-          onRideable: setRideable,
-        });
-        setWorld(made);
-      })
-      .catch((error) => {
-        if (gone) return;
-        console.error('3D 首頁載入失敗，改用平面版', error);
-        onFail();
-      });
-
-    return () => {
-      gone = true;
-      made?.dispose();
-      window.history.scrollRestoration = restoration;
-    };
-    // 世界只建立一次；語言改變由下面的 effect 處理
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    world?.refresh();
-  }, [world, i18n.language]);
-
-  useEffect(() => {
-    const stop = ANCHORS[hash.slice(1)];
-    if (stop) world?.jump(stop);
-  }, [world, hash]);
+  const { t } = useTranslation();
+  const {
+    root,
+    theme,
+    from,
+    view,
+    rideable,
+    phase,
+    act: call,
+    toSection,
+  } = usePlanetWorld({ onFail });
+  const here = (key) => t(`home.${theme}.${key}`); // 每顆星球說法不同的文案
 
   const lines = (key) => t(key, { returnObjects: true });
   const act =
     (name, ...args) =>
     () =>
-      world?.[name](...args);
+      call(name, ...args);
   const dot = (
-    <span className={styles.dot} data-dot="">
+    <span className={styles.dot} data-part="dot">
       。
     </span>
   );
 
   return (
     <div
+      ref={root}
       className={styles.home}
-      data-ready={world ? '' : undefined}
+      data-ready={phase === 'ready' ? '' : undefined}
+      data-flying={phase === 'flying' ? '' : undefined}
       data-view={view || undefined}
       data-shade={rideable ? '' : undefined}
     >
-      <PageReveal hold={!world} />
-      <div className={styles.stage} ref={stage} role="img" aria-label={t('home.canvas')} />
+      <PageReveal hold={phase === 'opening'} />
+      <div className={styles.stage} data-part="stage" role="img" aria-label={here('canvas')} />
+      <AnimatePresence>
+        {phase === 'flying' && <Voyage key="voyage" from={from} to={theme} />}
+      </AnimatePresence>
 
-      <ul className={styles.moons} ref={moonList}>
+      <ul className={styles.moons} data-part="moons">
         {lines('home.moons').map((m) => (
           <li key={m.name}>
             <div>
@@ -105,20 +77,22 @@ export default function PlanetHome({ onFail }) {
       </ul>
 
       <FixedUI
-        onNavigateSection={(id) => world?.go(ANCHORS[id])}
+        onNavigateSection={toSection}
         quiet={Boolean(view)}
+        away={phase === 'flying'}
         showGithub={false}
         extra={
           rideable &&
           !view && (
-            <button className={ui.pill} onClick={act('ride')}>
-              {t('home.ride')}
+            <button className={ui.pill} onClick={act('ride')} aria-label={here('ride')}>
+              <span className={ui.long}>{here('ride')}</span>
+              <span className={ui.short}>{here('rideShort')}</span>
             </button>
           )
         }
       />
 
-      <main className={styles.track} ref={track}>
+      <main className={styles.track} data-part="track">
         <section className={styles.hero}>
           <p className={styles.greet}>{t('hero.greet')}</p>
           <h1>
@@ -142,50 +116,44 @@ export default function PlanetHome({ onFail }) {
         </section>
 
         <section>
-          <p className={styles.kind}>{t('home.studio.kind')}</p>
-          <h2>{t('home.studio.title')}</h2>
-          <p>{t('home.studio.text')}</p>
-          <div className={styles.acts}>
-            <button className={`${styles.btn} ${styles.primary}`} onClick={act('enterRoom', 0)}>
-              {t('home.enter')}
-            </button>
-            <Link className={styles.btn} to="/resume">
-              {t('home.studio.resume')}
-            </Link>
+          <div className={styles.card}>
+            <p className={styles.kind}>{t('home.studio.kind')}</p>
+            <h2>{t('home.studio.title')}</h2>
+            <p>{t('home.studio.text')}</p>
+            <div className={styles.acts}>
+              <Link className={`${ticket.ticket} ${ticket.main}`} to="/resume">
+                {t('home.studio.resume')}
+              </Link>
+              <EnterButton onClick={act('enterRoom', 0)}>{t('home.enter')}</EnterButton>
+            </div>
           </div>
         </section>
 
         <section>
-          <p className={styles.kind}>{t('home.shop.kind')}</p>
-          <h2>{t('works.noodle-pos.title')}</h2>
-          <p>{t('home.shop.text')}</p>
-          <div className={styles.acts}>
-            <button className={`${styles.btn} ${styles.primary}`} onClick={act('enterRoom', 1)}>
-              {t('home.enter')}
-            </button>
-            <button className={styles.btn} onClick={act('order')}>
-              {t('home.shop.order')}
-            </button>
-            <Link className={styles.btn} to="/works/noodle-pos">
-              {t('home.more')}
-            </Link>
+          <div className={styles.card}>
+            <p className={styles.kind}>{t('home.shop.kind')}</p>
+            <h2>{t('works.noodle-pos.title')}</h2>
+            <p>{t('home.shop.text')}</p>
+            <div className={styles.acts}>
+              <Link className={`${ticket.ticket} ${ticket.main}`} to="/works/noodle-pos">
+                {t('home.more')}
+              </Link>
+              <EnterButton onClick={act('enterRoom', 1)}>{t('home.enter')}</EnterButton>
+            </div>
           </div>
         </section>
 
         <section>
-          <p className={styles.kind}>{t('home.tower.kind')}</p>
-          <h2>{t('works.project-handbook.title')}</h2>
-          <p>{t('home.tower.text')}</p>
-          <div className={styles.acts}>
-            <button className={`${styles.btn} ${styles.primary}`} onClick={act('enterRoom', 2)}>
-              {t('home.enter')}
-            </button>
-            <button className={styles.btn} onClick={act('scan')}>
-              {t('home.tower.scan')}
-            </button>
-            <Link className={styles.btn} to="/works/project-handbook">
-              {t('home.more')}
-            </Link>
+          <div className={styles.card}>
+            <p className={styles.kind}>{t('home.tower.kind')}</p>
+            <h2>{t('works.project-handbook.title')}</h2>
+            <p>{t('home.tower.text')}</p>
+            <div className={styles.acts}>
+              <Link className={`${ticket.ticket} ${ticket.main}`} to="/works/project-handbook">
+                {t('home.more')}
+              </Link>
+              <EnterButton onClick={act('enterRoom', 2)}>{t('home.enter')}</EnterButton>
+            </div>
           </div>
         </section>
 
@@ -196,11 +164,11 @@ export default function PlanetHome({ onFail }) {
           </h2>
           <p>{t('home.contact')}</p>
           <div className={styles.acts}>
-            <a className={`${styles.btn} ${styles.primary}`} href={`mailto:${t('contact.email')}`}>
+            <a className={`${ticket.ticket} ${ticket.main}`} href={`mailto:${t('contact.email')}`}>
               {t('contact.email')}
             </a>
             <a
-              className={styles.btn}
+              className={ticket.ticket}
               href="https://github.com/Gexianss"
               target="_blank"
               rel="noreferrer"
@@ -211,8 +179,8 @@ export default function PlanetHome({ onFail }) {
         </section>
       </main>
 
-      <div ref={spacer} />
-      <div className={styles.tip} ref={tip} aria-hidden="true" />
+      <div data-part="spacer" />
+      <div className={styles.tip} data-part="tip" aria-hidden="true" />
       <div className={styles.inside} role="status">
         <AnimatePresence mode="wait">
           {view && (
@@ -224,9 +192,11 @@ export default function PlanetHome({ onFail }) {
               exit={{ opacity: 0, y: 16 }}
               transition={{ duration: 0.3 }}
             >
-              <p>{t(view === 'room' ? 'home.roomHint' : 'home.rideHint')}</p>
-              <button className={styles.btn} onClick={act('leave')}>
-                {t(view === 'room' ? 'home.leaveRoom' : 'home.leaveRide')}
+              <p className={ticket.note}>
+                {view === 'room' ? t('home.roomHint') : here('rideHint')}
+              </p>
+              <button className={`${ticket.ticket} ${ticket.stub}`} onClick={act('leave')}>
+                {here(view === 'room' ? 'leaveRoom' : 'leaveRide')}
               </button>
             </motion.div>
           )}

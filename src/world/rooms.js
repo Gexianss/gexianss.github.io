@@ -1,7 +1,9 @@
-// 三個微縮房間。單位約等於公尺；x 向右、y 向上、z 朝鏡頭。
-// 每個房間回傳：g、hots（可以點的東西）、walk（走進去的起點與範圍）、lamps（燈的位置）、update
+// 三個房間：工作室、麵店、觀測所。裡面放什麼、點了會怎樣都在這裡。
+// 對外只有 makeRooms(ground, shells)；shells 是這顆星球的外殼（地球是木屋、火星是帳篷），
+// 每個外殼把自己蓋好，再回傳東西該擺哪裡。單位約等於公尺；x 向右、y 向上、z 朝鏡頭。
 import * as THREE from 'three';
 import {
+  PAL,
   V,
   W,
   SERIF,
@@ -10,19 +12,18 @@ import {
   lerp,
   ease,
   rnd,
-  pick,
   group,
   mesh,
   box,
   cyl,
   ball,
   live,
+  rod,
   bake,
   draw,
   textured,
   lit,
   plane,
-  planks,
   softDot,
   tween,
   wait,
@@ -31,14 +32,9 @@ import {
   tr,
   fitText,
 } from './kit.js';
+import { ROOM_AT, R as GLOBE } from './ground.js';
+import { books } from './props.js';
 
-const FLOOR = 0.9; // 房間地板比星球表面高一點
-const base = (parent, w, d, mat) => {
-  const g = group(parent);
-  box(g, w + 0.5, FLOOR + 0.9, d + 0.5, W.woodD, 0, FLOOR / 2 - 0.5, 0, 0.12);
-  box(g, w, 0.08, d, mat, 0, FLOOR - 0.01, 0);
-  return g;
-};
 const hotspot = (list, parent, w, h, d, x, y, z, label, act) => {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d));
   m.visible = false;
@@ -47,42 +43,6 @@ const hotspot = (list, parent, w, h, d, x, y, z, label, act) => {
   parent.add(m);
   list.push({ m, label, act });
   return m;
-};
-const books = (p, x, y, z, w, n) => {
-  let at = x;
-  for (let i = 0; i < n && at < x + w; i++) {
-    const t = rnd(0.045, 0.1),
-      h = rnd(0.24, 0.36);
-    const b = box(
-      p,
-      t,
-      h,
-      0.2,
-      pick([W.indigo, W.sky, W.paper, W.ink, W.night, W.white]),
-      at + t / 2,
-      y + h / 2,
-      z,
-    );
-    if (rnd() > 0.9) b.rotation.z = -0.14;
-    at += t + 0.008;
-  }
-};
-const plant = (p, x, y, z, s = 1) => {
-  const g = group(p, x, y, z);
-  g.scale.setScalar(s);
-  cyl(g, 0.2, 0.15, 0.34, W.white, 0, 0.17, 0);
-  for (let i = 0; i < 9; i++) {
-    const l = mesh(
-      g,
-      new THREE.SphereGeometry(0.2, 12, 8).scale(0.55, 0.06, 1).translate(0, 0, 0.2),
-      i % 2 ? W.leaf : W.indigo,
-      0,
-      0.36 + i * 0.05,
-      0,
-    );
-    l.rotation.set(-0.7 + i * 0.05, i * 2.4, 0, 'YXZ');
-  }
-  return g;
 };
 const steamer = (p, x, y, z, n = 7, s = 1) => {
   const mat = Array.from(
@@ -107,36 +67,11 @@ const steamer = (p, x, y, z, n = 7, s = 1) => {
 };
 
 /* ─────────── 工作室 ─────────── */
-export function studio(parent) {
-  const g = group(parent),
-    hots = [],
-    w = 7.4,
-    d = 5.2;
-  base(g, w, d, textured(planks(10, '#9b8262', '#4e3d2c')));
-  const y0 = FLOOR + 0.03,
-    back = -d / 2;
-  // 牆：後牆開一扇大窗，左牆放書架
-  box(g, 1.7, 3.2, 0.14, W.paper, -w / 2 + 0.85, y0 + 1.6, back);
-  box(g, 2.5, 3.2, 0.14, W.paper, w / 2 - 1.25, y0 + 1.6, back);
-  box(g, 3.2, 0.95, 0.14, W.paper, -0.4, y0 + 0.47, back);
-  box(g, 3.2, 0.45, 0.14, W.paper, -0.4, y0 + 2.98, back);
-  box(g, 0.14, 3.2, d, W.paper, -w / 2, y0 + 1.6, 0);
-  for (const x of [-2, -0.93, 0.13, 1.2])
-    box(g, 0.05, 1.85, 0.08, W.woodD, x, y0 + 1.85, back + 0.02);
-  for (const y of [0.95, 1.85, 2.76]) box(g, 3.24, 0.05, 0.08, W.woodD, -0.4, y0 + y, back + 0.02);
-  box(g, w + 0.1, 0.14, 0.2, W.woodD, 0, y0 + 3.26, back);
-  box(g, 0.2, 0.14, d + 0.1, W.woodD, -w / 2, y0 + 3.26, 0);
-  box(g, 3.4, 0.06, 0.32, W.wood, -0.4, y0 + 0.97, back + 0.2);
-  // 書架
-  for (let i = 0; i < 5; i++) {
-    box(g, 0.34, 0.05, 2.5, W.wood, -w / 2 + 0.26, y0 + 0.35 + i * 0.55, -0.9);
-    if (i < 4) {
-      const s = group(g, -w / 2 + 0.28, y0 + 0.375 + i * 0.55, 0.3);
-      s.rotation.y = Math.PI / 2;
-      books(s, 0.05, 0, 0, i === 2 ? 1.3 : 2.3, 40);
-    }
-  }
-  for (const z of [-2.13, 0.33]) box(g, 0.34, 2.6, 0.05, W.wood, -w / 2 + 0.26, y0 + 1.3, z);
+function studio(room, site) {
+  const g = group(room, site.shift);
+  const hots = [];
+  const { y0 } = site;
+  const back = -2.6;
   // 書桌
   const dz = back + 0.62;
   box(g, 3.7, 0.08, 1.0, W.wood, 1.35, y0 + 0.98, dz, 0.03);
@@ -149,18 +84,18 @@ export function studio(parent) {
     tick = 0;
   const screens = [0, 1].map((side) =>
     draw(640, 400, (c, cw, ch) => {
-      c.fillStyle = '#141a2b';
+      c.fillStyle = PAL.screen;
       c.fillRect(0, 0, cw, ch);
-      c.fillStyle = '#7e9cd8';
+      c.fillStyle = PAL.light;
       c.fillRect(0, 0, cw, 40);
-      c.fillStyle = '#141a2b';
+      c.fillStyle = PAL.screen;
       c.font = `700 22px ${SANS}`;
       c.fillText(tr('studio.tabs')[page][side], 18, 28);
       if (page === 0) {
         c.font = `500 25px ${SANS}`;
         tr('studio.checks').forEach((s, i) => {
           const on = i < 2 + side * 2;
-          c.strokeStyle = '#7e9cd8';
+          c.strokeStyle = PAL.light;
           c.lineWidth = 3;
           c.strokeRect(34, 82 + i * 74, 28, 28);
           if (on) {
@@ -178,12 +113,12 @@ export function studio(parent) {
         for (let k = 0; k < 4; k++) {
           const x = (k % 2) * 320,
             y = 40 + (k >> 1) * 180;
-          c.strokeStyle = '#2d4d8e';
+          c.strokeStyle = PAL.main;
           c.lineWidth = 2;
           c.strokeRect(x, y, 320, 180);
           for (let l = 0; l < 7; l++) {
             const n = (tick + k * 5 + side * 9 + l) * 53;
-            c.fillStyle = l === 6 ? '#ffdf9f' : n % 3 ? '#7e9cd8' : '#edeae3';
+            c.fillStyle = l === 6 ? '#ffdf9f' : n % 3 ? PAL.light : '#edeae3';
             c.globalAlpha = 0.35 + l * 0.1;
             c.fillRect(x + 18 + (n % 3) * 16, y + 20 + l * 22, 60 + (n % 170), 9);
           }
@@ -193,9 +128,9 @@ export function studio(parent) {
         c.font = `500 23px ${MONO}`;
         for (let l = 0; l < 6; l++) {
           const add = (l + side) % 3;
-          c.fillStyle = add === 1 ? 'rgba(126,156,216,.28)' : 'transparent';
+          c.fillStyle = add === 1 ? `rgba(${PAL.lightRGB},.28)` : 'transparent';
           c.fillRect(0, 62 + l * 38, cw, 34);
-          c.fillStyle = '#a9c1f2';
+          c.fillStyle = PAL.tint;
           c.fillText(add === 1 ? '+' : ' ', 20, 87 + l * 38);
           c.fillStyle = '#edeae3';
           c.globalAlpha = 0.7;
@@ -227,17 +162,17 @@ export function studio(parent) {
         0.055,
         0.02,
         0.05,
-        k === 12 && r === 2 ? W.sky : W.paper,
+        k === 12 && r === 2 ? W.light : W.paper,
         0.88 + k * 0.069,
         y0 + 1.067,
         dz + 0.16 + r * 0.066,
       );
   ball(g, 0.06, W.white, 1.98, y0 + 1.05, dz + 0.28, 0.8, 0.5, 1.2);
-  cyl(g, 0.065, 0.055, 0.14, W.indigo, -0.18, y0 + 1.09, dz + 0.22);
+  cyl(g, 0.065, 0.055, 0.14, W.main, -0.18, y0 + 1.09, dz + 0.22);
   const mug = mesh(
     g,
     new THREE.TorusGeometry(0.045, 0.013, 8, 16),
-    W.indigo,
+    W.main,
     -0.25,
     y0 + 1.09,
     dz + 0.22,
@@ -251,7 +186,7 @@ export function studio(parent) {
   const shade = mesh(
     g,
     new THREE.CylinderGeometry(0.07, 0.19, 0.2, 24, 1, true),
-    new THREE.MeshStandardMaterial({ color: '#2d4d8e', side: THREE.DoubleSide }),
+    new THREE.MeshStandardMaterial({ color: PAL.main, side: THREE.DoubleSide }),
     3.02,
     y0 + 1.76,
     dz,
@@ -261,8 +196,8 @@ export function studio(parent) {
   bulb.castShadow = false;
   // 椅子
   const chair = live(group(g, 1.35, y0, dz + 1.15));
-  box(chair, 0.62, 0.1, 0.6, W.indigo, 0, 0.56, 0, 0.05);
-  box(chair, 0.58, 0.72, 0.09, W.indigo, 0, 1.02, 0.29, 0.05);
+  box(chair, 0.62, 0.1, 0.6, W.main, 0, 0.56, 0, 0.05);
+  box(chair, 0.58, 0.72, 0.09, W.main, 0, 1.02, 0.29, 0.05);
   cyl(chair, 0.03, 0.03, 0.4, W.steelD, 0, 0.32, 0);
   for (let i = 0; i < 5; i++) {
     const l = box(
@@ -279,11 +214,8 @@ export function studio(parent) {
     ball(chair, 0.04, W.ink, Math.sin(i * 1.257) * 0.31, 0.04, Math.cos(i * 1.257) * 0.31);
   }
   chair.rotation.y = 0.5;
-  // 地毯、貓、白板、植物
-  cyl(g, 1.35, 1.35, 0.03, W.night, -1.35, y0 + 0.01, 0.75, 48);
-  cyl(g, 1.18, 1.18, 0.034, W.sky, -1.35, y0 + 0.012, 0.75, 48);
-  cyl(g, 1.1, 1.1, 0.038, W.night, -1.35, y0 + 0.014, 0.75, 48);
-  const cat = live(group(g, -1.45, y0 + 0.03, 0.85));
+  // 貓、白板
+  const cat = live(group(g, site.cat[0], y0 + 0.03, site.cat[1]));
   cat.rotation.y = 0.5;
   const loaf = ball(cat, 0.27, W.ink, 0, 0.19, 0, 1.45, 0.78, 0.95);
   const ch = group(cat, 0.36, 0.33, 0.06);
@@ -303,8 +235,12 @@ export function studio(parent) {
   );
   tail.rotation.set(Math.PI / 2, 0, 2.2);
   let awake = 0;
-  const board = group(g, -w / 2 + 0.1, y0 + 1.75, 1.55);
-  board.rotation.y = Math.PI / 2;
+  const board = group(g, ...site.board.at);
+  board.rotation.y = site.board.yaw;
+  if (site.board.legs) {
+    for (const x of [-0.6, 0.6]) rod(board, V(x, 0.62, 0), V(x * 1.25, -1.42, 0.05), 0.03, W.woodD);
+    rod(board, V(0, 0.6, -0.03), V(0, -1.42, -0.55), 0.03, W.woodD);
+  }
   box(board, 1.7, 1.1, 0.05, W.white, 0, 0, 0, 0.02);
   plane(
     board,
@@ -317,9 +253,9 @@ export function studio(parent) {
         c.font = `600 44px ${SERIF}`;
         c.textAlign = 'center';
         tr('studio.board').forEach((s, i) => {
-          c.fillStyle = ['#7e9cd8', '#c3d2ee', '#2d4d8e'][i];
+          c.fillStyle = [PAL.light, PAL.wash, PAL.main][i];
           c.fillRect(38 + i * 200, 96, 164, 164);
-          c.fillStyle = i === 2 ? '#fff' : '#1c2747';
+          c.fillStyle = i === 2 ? '#fff' : PAL.deep;
           fitText(c, s, 120 + i * 200, 194, 148, 44, SERIF);
         });
         c.strokeStyle = '#2b2a26';
@@ -341,24 +277,14 @@ export function studio(parent) {
     0,
     0.03,
   );
-  plant(g, 3.2, y0, 1.1, 1.5);
-  plant(g, -1.75, y0 + 1.0, back + 0.2, 0.55);
-  box(g, 0.32, 0.22, 0.24, W.sky, 0.9, y0 + 1.11, back + 0.2, 0.03);
-  const pend = live(group(g, -1.75, y0 + 3.2, 0.35));
-  cyl(pend, 0.008, 0.008, 0.62, W.ink, 0, -0.3, 0, 6);
-  ball(pend, 0.2, W.lamp, 0, -0.72, 0, 1, 0.86, 1).castShadow = false;
-  bake(g);
+  // 吊燈：線從 up 垂到 drop
+  const { at: hook, up, drop, size } = site.pendant;
+  const pend = live(group(g, ...hook));
+  cyl(pend, 0.009, 0.009, up + drop - 0.1, W.ink, 0, (up - drop) / 2, 0, 6);
+  ball(pend, size, W.lamp, 0, -drop, 0, 1, 0.86, 1).castShadow = false;
 
   let on = true;
-  const r = {
-    g,
-    hots,
-    floor: y0,
-    walk: { at: V(0.1, 0, 2.2), look: [-0.12, -0.1], min: V(-2.9, 0, -1.2), max: V(3.2, 0, 2.3) },
-    lamps: [V(-1.35, y0 + 2.0, 0.7), V(2.3, y0 + 1.95, dz + 0.9)],
-    power: [6.5, 2.6],
-    power1: 1,
-  };
+  const r = { hots, power1: 1 };
   hotspot(hots, g, 3.0, 1.0, 0.4, 1.35, y0 + 1.65, dz - 0.1, 'studio.screen', () => {
     page = (page + 1) % 3;
     screens.forEach((s) => s.redraw());
@@ -367,7 +293,7 @@ export function studio(parent) {
     on = !on;
     bulb.material.color.set(on ? '#ffdf9f' : '#5d574c');
   });
-  hotspot(hots, g, 1.1, 0.7, 0.8, -1.4, y0 + 0.35, 0.85, 'studio.cat', () => {
+  hotspot(hots, g, 1.1, 0.7, 0.8, site.cat[0], y0 + 0.35, site.cat[1], 'studio.cat', () => {
     awake = 3;
     tween(0.5, (k) => {
       cat.position.y = y0 + 0.03 + Math.sin(k * Math.PI) * 0.16;
@@ -400,29 +326,14 @@ export function studio(parent) {
 }
 
 /* ─────────── 麵店 ─────────── */
-export function noodleShop(parent) {
-  const g = group(parent),
-    hots = [],
-    w = 7,
-    d = 4.8;
-  base(g, w, d, textured(planks(8, '#6d675c', '#2b2a26')));
-  const y0 = FLOOR + 0.03,
-    back = -d / 2;
-  box(g, w, 3.1, 0.14, W.paper, 0, y0 + 1.55, back);
-  box(g, 0.14, 3.1, d - 0.4, W.paper, -w / 2, y0 + 1.55, -0.2);
-  box(g, w, 1.05, 0.05, W.indigo, 0, y0 + 0.52, back + 0.09);
-  for (const x of [-w / 2, w / 2]) box(g, 0.13, 3.1, 0.13, W.woodD, x, y0 + 1.55, d / 2 - 0.4);
-  // 屋頂只蓋後半，看得到裡面
-  const roof = group(g, 0, y0 + 3.35, back + 0.95);
-  roof.rotation.x = 0.3;
-  box(roof, w + 0.9, 0.12, 2.5, W.night, 0, 0, 0, 0.03);
-  for (let i = 0; i < 27; i++) {
-    const t = cyl(roof, 0.07, 0.07, 2.5, W.indigo, -w / 2 - 0.3 + i * 0.292, 0.08, 0, 8);
-    t.rotation.x = Math.PI / 2;
-  }
-  box(g, w + 0.3, 0.14, 0.14, W.woodD, 0, y0 + 3.05, d / 2 - 0.4);
+function noodleShop(room, site) {
+  const g = group(room, site.shift);
+  const hots = [];
+  const { y0 } = site;
+  const back = -2.4;
   // 招牌與暖簾
-  box(g, 1.15, 1.15, 0.12, W.wood, 2.55, y0 + 3.72, d / 2 - 0.4, 0.05);
+  const [sx, sy, sz] = site.sign;
+  box(g, 1.15, 1.15, 0.12, W.wood, sx, sy, sz, 0.05);
   plane(
     g,
     1.05,
@@ -438,18 +349,18 @@ export function noodleShop(parent) {
         c.fillText('麵', 128, 136);
       }),
     ),
-    2.55,
-    y0 + 3.72,
-    d / 2 - 0.33,
+    sx,
+    sy,
+    sz + 0.07,
   );
   const cloth = [0, 1, 2, 3].map((i) => {
-    const p = live(group(g, -2.62 + i * 0.85, y0 + 2.98, d / 2 - 0.38));
+    const p = live(group(g, site.cloth[0] + i * site.cloth[1], y0 + 2.98, 2.02));
     const m = mesh(
       p,
       new THREE.PlaneGeometry(0.8, 0.85, 1, 6).translate(0, -0.43, 0),
       textured(
         draw(200, 212, (c, cw, ch) => {
-          c.fillStyle = '#2d4d8e';
+          c.fillStyle = PAL.main;
           c.fillRect(0, 0, cw, ch);
           c.fillStyle = '#edeae3';
           c.font = `600 120px ${SERIF}`;
@@ -470,7 +381,7 @@ export function noodleShop(parent) {
   box(g, 5.6, 0.09, 0.85, W.woodD, -0.5, y0 + 1.05, cz + 0.08, 0.03);
   for (let i = 0; i < 4; i++) {
     const x = -2.6 + i * 1.3;
-    cyl(g, 0.24, 0.24, 0.1, W.indigo, x, y0 + 0.68, cz + 1.05);
+    cyl(g, 0.24, 0.24, 0.1, W.main, x, y0 + 0.68, cz + 1.05);
     cyl(g, 0.03, 0.03, 0.62, W.steelD, x, y0 + 0.32, cz + 1.05, 10);
     cyl(g, 0.2, 0.22, 0.03, W.steelD, x, y0 + 0.02, cz + 1.05);
   }
@@ -489,7 +400,7 @@ export function noodleShop(parent) {
   ].map((p) => new THREE.Vector2(...p));
   const bowlGeo = new THREE.LatheGeometry(pts, 40),
     bowlMat = new THREE.MeshStandardMaterial({
-      color: '#7e9cd8',
+      color: PAL.light,
       side: THREE.DoubleSide,
       roughness: 0.4,
     });
@@ -520,24 +431,25 @@ export function noodleShop(parent) {
     steamer(g, -0.6, y0 + 1.38, cz + 0.12, 7, 0.9),
   ];
   // 廚房
-  box(g, 5.4, 0.95, 0.75, W.metal, -0.6, y0 + 0.48, back + 0.55, 0.02);
-  for (const x of [-2.4, -1.3]) {
+  const { stove, shelf, menu } = site;
+  box(g, stove.w, 0.95, 0.75, W.metal, stove.x, y0 + 0.48, back + 0.55, 0.02);
+  for (const x of stove.pots) {
     cyl(g, 0.36, 0.34, 0.5, W.steelD, x, y0 + 1.2, back + 0.55);
     cyl(g, 0.33, 0.33, 0.02, W.paper, x, y0 + 1.44, back + 0.55);
   }
-  const potSteam = steamer(g, -1.85, y0 + 1.5, back + 0.55, 9, 1.6);
-  box(g, 3.0, 0.05, 0.3, W.wood, -1.7, y0 + 2.05, back + 0.24);
-  for (let i = 0; i < 7; i++)
+  const potSteam = steamer(g, (stove.pots[0] + stove.pots[1]) / 2, y0 + 1.5, back + 0.55, 9, 1.6);
+  box(g, shelf.w, 0.05, 0.3, W.wood, shelf.x, y0 + 2.05, shelf.z);
+  for (let i = 0; i < shelf.bowls; i++)
     mesh(
       g,
       bowlGeo,
-      i % 3 ? W.white : W.indigo,
-      -2.9 + i * 0.4,
+      i % 3 ? W.white : W.main,
+      shelf.x + (i - (shelf.bowls - 1) / 2) * 0.39,
       y0 + 2.08,
-      back + 0.24,
+      shelf.z,
     ).scale.setScalar(0.48);
   ['雞絲麵', '乾麵', '滷蛋', '燙青菜', '豆腐'].forEach((s, i) => {
-    box(g, 0.27, 0.8, 0.03, W.wood, 0.35 + i * 0.38, y0 + 2.3, back + 0.1);
+    box(g, 0.27, 0.8, 0.03, W.wood, menu.x + i * menu.step, menu.y, menu.z);
     plane(
       g,
       0.25,
@@ -552,9 +464,9 @@ export function noodleShop(parent) {
           [...s].forEach((q, k) => c.fillText(q, cw / 2, 72 + k * 60 + (3 - s.length) * 26));
         }),
       ),
-      0.35 + i * 0.38,
-      y0 + 2.3,
-      back + 0.12,
+      menu.x + i * menu.step,
+      menu.y,
+      menu.z + 0.02,
     );
   });
   // 點餐平板與出單機
@@ -604,14 +516,14 @@ export function noodleShop(parent) {
     return m;
   });
   // 燈籠、路邊的販賣機
-  const lanterns = [-3.15, 0.95].map((x) => {
-    const l = live(group(g, x, y0 + 2.85, d / 2 - 0.05));
+  const lanterns = site.lanterns.map((at) => {
+    const l = live(group(g, ...at));
     ball(l, 0.27, W.lamp, 0, -0.35, 0, 1, 1.25, 1).castShadow = false;
     for (const y of [-0.02, -0.68]) cyl(l, 0.14, 0.14, 0.06, W.ink, 0, y, 0);
     return l;
   });
-  const vm = group(g, w / 2 + 0.95, y0 - 0.45, 0.9);
-  vm.rotation.y = -0.25;
+  const vm = group(g, ...site.vending);
+  vm.rotation.y = -0.27;
   box(vm, 1.0, 1.9, 0.7, W.white, 0, 0.95, 0, 0.05);
   plane(
     vm,
@@ -619,13 +531,13 @@ export function noodleShop(parent) {
     0.95,
     lit(
       draw(256, 280, (c, cw, ch) => {
-        c.fillStyle = '#dfe8fb';
+        c.fillStyle = PAL.glass;
         c.fillRect(0, 0, cw, ch);
         for (let r = 0; r < 3; r++)
           for (let k = 0; k < 6; k++) {
-            c.fillStyle = ['#2d4d8e', '#7e9cd8', '#26241f', '#e2b25c'][(r * 5 + k) % 4];
+            c.fillStyle = [PAL.main, PAL.light, '#26241f', '#e2b25c'][(r * 5 + k) % 4];
             c.fillRect(16 + k * 39, 18 + r * 88, 25, 54);
-            c.fillStyle = '#9fb4de';
+            c.fillStyle = PAL.shelf;
             c.fillRect(10, 76 + r * 88, cw - 20, 6);
           }
       }),
@@ -637,8 +549,8 @@ export function noodleShop(parent) {
   );
   box(vm, 0.7, 0.24, 0.03, W.ink, 0, 0.35, 0.35);
   // 門口的菜單立牌、木箱、腳踏車
-  const ab = group(g, 2.55, y0, 1.35);
-  ab.rotation.y = -0.35;
+  const ab = group(g, site.stand[0], y0, site.stand[1]);
+  ab.rotation.y = -0.32;
   for (const s of [-1, 1]) {
     const p = box(ab, 0.62, 0.95, 0.03, W.woodD, 0, 0.46, s * 0.13);
     p.rotation.x = -s * 0.24;
@@ -649,7 +561,7 @@ export function noodleShop(parent) {
     0.8,
     textured(
       draw(270, 400, (c, cw, ch) => {
-        c.fillStyle = '#1c2747';
+        c.fillStyle = PAL.deep;
         c.fillRect(0, 0, cw, ch);
         c.fillStyle = '#edeae3';
         c.font = `600 58px ${SERIF}`;
@@ -657,7 +569,7 @@ export function noodleShop(parent) {
         tr('shop.open').forEach((s, i) =>
           fitText(c, s, cw / 2, i ? 200 : 90, cw - 40, i ? 72 : 58, SERIF),
         );
-        c.fillStyle = '#7e9cd8';
+        c.fillStyle = PAL.light;
         c.fillRect(50, 236, cw - 100, 5);
       }),
     ),
@@ -666,27 +578,18 @@ export function noodleShop(parent) {
     0.15,
   );
   abf.rotation.x = -0.24;
-  for (const [x, y, z] of [
-    [3.05, 0.17, -0.5],
-    [3.05, 0.5, -0.5],
-    [3.05, 0.17, -1.15],
+  for (const [y, z] of [
+    [0.17, -0.4],
+    [0.5, -0.4],
+    [0.17, -1.07],
   ]) {
-    box(g, 0.55, 0.3, 0.5, W.indigo, x, y0 + y, z, 0.03);
-    box(g, 0.44, 0.02, 0.4, W.night, x, y0 + y + 0.15, z);
+    const x = site.crates;
+    box(g, 0.55, 0.3, 0.5, W.main, x, y0 + y, z, 0.03);
+    box(g, 0.44, 0.02, 0.4, W.deep, x, y0 + y + 0.15, z);
   }
-  bake(g);
-
-  const r = {
-    g,
-    hots,
-    floor: y0,
-    walk: { at: V(-0.1, 0, 2.55), look: [0.02, -0.12], min: V(-3.0, 0, 1.1), max: V(3.0, 0, 2.6) },
-    lamps: [V(-1.0, y0 + 2.2, 1.7), V(0.6, y0 + 2.0, -0.7)],
-    power: [5.5, 4.5],
-    power1: 1,
-  };
+  const r = { hots, power1: 1 };
   let busy = false;
-  r.order = async () => {
+  const order = async () => {
     if (busy) return;
     busy = true;
     gust = 1.2;
@@ -722,14 +625,14 @@ export function noodleShop(parent) {
     busy = false;
   };
   hotspot(hots, g, 2.6, 0.7, 0.9, -1.4, y0 + 1.4, cz + 0.1, 'shop.order', () => {
-    r.order();
+    order();
     return 'shop.orderSay';
   });
   hotspot(hots, g, 1.9, 1.1, 0.7, 1.2, y0 + 1.5, cz + 0.1, 'shop.print', () => {
-    r.order();
+    order();
     return 'shop.printSay';
   });
-  hotspot(hots, g, 3.5, 0.95, 0.3, -1.35, y0 + 2.5, d / 2 - 0.38, 'shop.curtain', () => {
+  hotspot(hots, g, 3.5, 0.95, 0.3, site.cloth[0] + 1.26, y0 + 2.5, 2.02, 'shop.curtain', () => {
     gust = 1.4;
   });
   r.update = (dt, t) => {
@@ -746,21 +649,19 @@ export function noodleShop(parent) {
 }
 
 /* ─────────── 觀測所 ─────────── */
-export function observatory(parent) {
-  const g = group(parent),
-    hots = [],
-    R = 3.3,
-    y0 = FLOOR + 0.03;
-  cyl(g, R + 0.35, R + 0.5, FLOOR + 0.9, W.woodD, 0, FLOOR / 2 - 0.5, 0, 72);
+function observatory(room, site) {
+  const g = group(room);
+  const hots = [];
+  const { y0, compass, shelves } = site;
   mesh(
     g,
-    new THREE.CircleGeometry(R + 0.2, 72).rotateX(-Math.PI / 2),
+    new THREE.CircleGeometry(compass.r, 72).rotateX(-Math.PI / 2),
     textured(
       draw(1024, 1024, (c, s) => {
-        c.fillStyle = '#23315a';
+        c.fillStyle = PAL.rug;
         c.fillRect(0, 0, s, s);
         c.translate(s / 2, s / 2);
-        c.strokeStyle = '#a9c1f2';
+        c.strokeStyle = PAL.tint;
         c.lineWidth = 3;
         for (const r of [470, 440, 300, 170]) {
           c.globalAlpha = 0.7;
@@ -788,58 +689,23 @@ export function observatory(parent) {
       }),
     ),
     0,
-    y0,
-    0,
+    y0 + 0.006,
+    compass.z,
   ).castShadow = false;
-  // 牆和圓頂只留後半圈
-  const ds = (color) =>
-    new THREE.MeshStandardMaterial({ color, side: THREE.DoubleSide, roughness: 0.9 });
-  const from = Math.PI * 0.42,
-    len = Math.PI * 1.2; // 0 = +z（鏡頭方向）
-  mesh(
-    g,
-    new THREE.CylinderGeometry(R, R, 2.5, 64, 1, true, from, len),
-    ds('#e8e1d3'),
-    0,
-    y0 + 1.25,
-    0,
-  );
-  mesh(
-    g,
-    new THREE.CylinderGeometry(R + 0.04, R + 0.04, 0.8, 64, 1, true, from, len),
-    ds('#2d4d8e'),
-    0,
-    y0 + 0.4,
-    0,
-  );
-  const rim = mesh(g, new THREE.TorusGeometry(R, 0.08, 8, 64, len), W.brass, 0, y0 + 2.5, 0);
-  rim.rotation.set(-Math.PI / 2, 0, from - Math.PI / 2);
-  const dome = live(group(g, 0, y0 + 2.55, 0));
-  const phi = from - Math.PI / 2;
-  mesh(
-    dome,
-    new THREE.SphereGeometry(R, 48, 24, phi + Math.PI, len * 0.44, 0, Math.PI / 2),
-    ds('#7e9cd8'),
-  );
-  mesh(
-    dome,
-    new THREE.SphereGeometry(R, 48, 24, phi + Math.PI + len * 0.56, len * 0.44, 0, Math.PI / 2),
-    ds('#7e9cd8'),
-  );
-  dome.children.forEach((m) => (m.castShadow = true));
-  // 圓弧書架
-  for (let s = 0; s < 4; s++)
+  // 圓弧書架。角度 0 是 +z（鏡頭方向）
+  const R = 3.3;
+  for (let s = 0; s < shelves.rows; s++)
     for (let k = 0; k < 13; k++) {
-      const a = from + 0.16 + (k / 12) * (len - 0.32);
-      if (k > 4 && k < 8 && s > 1) continue;
+      const a = shelves.from + 0.16 + (k / 12) * (shelves.arc - 0.32);
+      if (s > 2 && k > 4 && k < 8) continue; // 最上層中間空出來
       const h = group(g, Math.sin(a) * (R - 0.22), y0 + 0.12 + s * 0.56, Math.cos(a) * (R - 0.22));
       h.rotation.y = a + Math.PI;
       box(h, 0.94, 0.04, 0.34, W.wood, 0, 0, 0);
       books(h, -0.44, 0.02, 0, 0.86, 14);
     }
   // 望遠鏡
-  const mount = group(g, 1.35, y0, -0.35);
-  mount.scale.setScalar(1.35);
+  const mount = group(g, 1.32, y0, -0.35);
+  mount.scale.setScalar(site.scope.size);
   cyl(mount, 0.1, 0.34, 1.3, W.steelD, 0, 0.65, 0);
   cyl(mount, 0.5, 0.55, 0.1, W.woodD, 0, 0.05, 0);
   const scope = live(group(mount, 0, 1.42, 0));
@@ -853,11 +719,11 @@ export function observatory(parent) {
   tz(0.27, 0.24, 1.9, W.white, 0.75);
   tz(0.3, 0.3, 0.14, W.brass, 1.7);
   tz(0.255, 0.255, 0.1, W.brass, 0.35);
-  tz(0.13, 0.13, 0.6, W.indigo, -0.45);
+  tz(0.13, 0.13, 0.6, W.main, -0.45);
   tz(0.09, 0.07, 0.2, W.brass, -0.82);
   tz(0.26, 0.26, 0.02, W.led, 1.74).castShadow = false;
   ball(scope, 0.2, W.brass, 0, 0, 0);
-  scope.rotation.y = 0.95;
+  scope.rotation.y = site.scope.yaw;
   // 桌上的大手冊：左頁給人看、右頁給 AI 讀
   const desk = group(g, -0.75, y0, 1.0);
   desk.rotation.y = 0.12;
@@ -866,12 +732,12 @@ export function observatory(parent) {
     for (const z of [-0.62, 0.62]) box(desk, 0.09, 0.9, 0.09, W.woodD, x, 0.45, z);
   const bk = group(desk, 0, 0.99, 0.62);
   bk.rotation.x = -Math.PI / 2 + 0.16;
-  box(bk, 1.98, 1.3, 0.04, W.indigo, 0, 0.62, 0, 0.02);
+  box(bk, 1.98, 1.3, 0.04, W.main, 0, 0.62, 0, 0.02);
   for (const s of [-1, 1]) box(bk, 0.94, 1.22, 0.07, W.white, s * 0.475, 0.62, 0.03);
   const CHAPTERS = ['architecture', 'dependencies', 'test-gaps', 'freshness'];
   const human = (i) =>
     draw(480, 630, (c, cw, ch) => {
-      const ac = '#2d4d8e';
+      const ac = PAL.main;
       c.fillStyle = '#fffdf8';
       c.fillRect(0, 0, cw, ch);
       c.fillStyle = ac;
@@ -889,7 +755,7 @@ export function observatory(parent) {
           [278, 250],
           [160, 420],
         ].forEach(([x, y], k) => {
-          c.fillStyle = k === 2 ? ac : 'rgba(45,77,142,.18)';
+          c.fillStyle = k === 2 ? ac : `rgba(${PAL.mainRGB},.18)`;
           c.fillRect(x, y, 158, 90);
         });
         c.beginPath();
@@ -901,12 +767,12 @@ export function observatory(parent) {
       }
       if (i === 1)
         [320, 250, 390, 160, 280].forEach((v, k) => {
-          c.fillStyle = k === 2 ? ac : 'rgba(45,77,142,.3)';
+          c.fillStyle = k === 2 ? ac : `rgba(${PAL.mainRGB},.3)`;
           c.fillRect(44, 250 + k * 58, v, 36);
         });
       if (i === 2)
         for (let k = 0; k < 40; k++) {
-          c.fillStyle = [7, 13, 14, 26, 33].includes(k) ? ac : 'rgba(45,77,142,.2)';
+          c.fillStyle = [7, 13, 14, 26, 33].includes(k) ? ac : `rgba(${PAL.mainRGB},.2)`;
           c.fillRect(44 + (k % 8) * 50, 250 + (k >> 3) * 50, 40, 40);
         }
       if (i === 3) {
@@ -923,9 +789,9 @@ export function observatory(parent) {
     });
   const machine = (i) =>
     draw(480, 630, (c, cw, ch) => {
-      c.fillStyle = '#1b2136';
+      c.fillStyle = PAL.code;
       c.fillRect(0, 0, cw, ch);
-      c.fillStyle = '#a9c1f2';
+      c.fillStyle = PAL.tint;
       c.font = `500 24px ${SANS}`;
       c.fillText(tr('tower.machine'), 40, 66);
       c.font = `500 22px ${MONO}`;
@@ -937,7 +803,7 @@ export function observatory(parent) {
         '  "audience": "ai"',
         '}',
       ].forEach((s, k) => {
-        c.fillStyle = /":/.test(s) ? '#edeae3' : '#7e9cd8';
+        c.fillStyle = /":/.test(s) ? '#edeae3' : PAL.light;
         c.fillText(s, 34, 136 + k * 46);
       });
     });
@@ -971,7 +837,7 @@ export function observatory(parent) {
   // 桌燈、星球儀、梯子
   const globe = group(g, -2.25, y0 + 0.95, 0.15);
   cyl(g, 0.3, 0.36, 0.95, W.wood, -2.25, y0 + 0.47, 0.15);
-  const orb = live(ball(globe, 0.3, W.indigo, 0, 0.42, 0));
+  const orb = live(ball(globe, 0.3, W.main, 0, 0.42, 0));
   mesh(orb, new THREE.TorusGeometry(0.31, 0.012, 6, 40), W.led).rotation.x = 1.2;
   cyl(globe, 0.12, 0.16, 0.06, W.brass, 0, 0.03, 0);
   const ringA = mesh(globe, new THREE.TorusGeometry(0.38, 0.015, 8, 48), W.brass, 0, 0.42, 0);
@@ -982,7 +848,7 @@ export function observatory(parent) {
   for (let i = 0; i < 7; i++) box(lad, 0.46, 0.04, 0.06, W.wood, 0, 0.3 + i * 0.32, 0);
   const hang = live(group(g, -0.75, y0 + 2.55, 0.6));
   ball(hang, 0.17, W.lamp, 0, 0, 0).castShadow = false;
-  cyl(hang, 0.007, 0.007, 1.8, W.ink, 0, 1.0, 0, 6);
+  cyl(hang, 0.009, 0.009, site.cord, W.ink, 0, 0.1 + site.cord / 2, 0, 6);
   // 從天上掃下來的資料卡
   const cards = [0, 1, 2, 3, 4, 5].map((n) => {
     const m = live(
@@ -993,9 +859,9 @@ export function observatory(parent) {
           side: THREE.DoubleSide,
           transparent: true,
           map: draw(230, 150, (c, cw, ch) => {
-            c.fillStyle = '#a9c1f2';
+            c.fillStyle = PAL.tint;
             c.fillRect(0, 0, cw, ch);
-            c.fillStyle = '#1c2747';
+            c.fillStyle = PAL.deep;
             c.textAlign = 'center';
             fitText(c, tr('tower.cards')[n], cw / 2, 98, cw - 30, 62, SANS, 700);
           }),
@@ -1005,18 +871,8 @@ export function observatory(parent) {
     m.visible = m.castShadow = false;
     return m;
   });
-  bake(g);
-
-  const r = {
-    g,
-    hots,
-    floor: y0,
-    walk: { at: V(-0.2, 0, 2.75), look: [0.02, -0.16], min: V(-1.9, 0, 1.75), max: V(1.9, 0, 3.0) },
-    lamps: [V(-0.2, y0 + 3.9, 1.6), V(-1.5, y0 + 2.3, -0.7)],
-    power: [7, 3],
-    power1: 1,
-  };
-  r.scan = async () => {
+  const r = { hots, power1: 1 };
+  const scan = async () => {
     if (busy) return;
     busy = true;
     const end = desk.localToWorld(V(0, 1.1, 0));
@@ -1049,7 +905,7 @@ export function observatory(parent) {
     return leaf ? 'tower.flipSay' : 'tower.flipBack';
   });
   hotspot(hots, g, 2.0, 2.9, 2.0, 1.5, y0 + 1.7, -0.1, 'tower.scan', () => {
-    r.scan();
+    scan();
     return 'tower.scanSay';
   });
   hotspot(hots, g, 0.8, 1.0, 0.8, -2.25, y0 + 1.3, 0.15, 'tower.globe', () => {
@@ -1059,8 +915,34 @@ export function observatory(parent) {
   r.update = (dt, t) => {
     spin = lerp(spin, 0.4, dt * 1.2);
     orb.rotation.y += spin * dt;
-    scope.rotation.y = 0.95 + Math.sin(t * 0.25) * 0.22;
+    scope.rotation.y = site.scope.yaw + Math.sin(t * 0.25) * 0.2;
     hang.rotation.z = Math.sin(t * 0.9) * 0.015;
   };
   return r;
+}
+
+/* 蓋好三間房，放到星球上的三個站 */
+const MAKE = [studio, noodleShop, observatory];
+export function makeRooms(ground, shells) {
+  return shells.map((shell, i) => {
+    const g = group(ground.g);
+    const site = shell(g);
+    const room = MAKE[i](g, site);
+    bake(g);
+    ground.spot(g, ROOM_AT[i], -1.3, 0, 0, true);
+    const c = Math.sqrt(GLOBE * GLOBE - 1.69);
+    g.position.set(Math.sin(ROOM_AT[i]) * c, Math.cos(ROOM_AT[i]) * c, -1.3);
+    const { update } = room;
+    return Object.assign(room, {
+      g,
+      floor: site.y0,
+      walk: site.walk,
+      lamps: site.lamps,
+      power: site.power,
+      update(dt, t) {
+        update(dt, t);
+        site.tick?.(t);
+      },
+    });
+  });
 }

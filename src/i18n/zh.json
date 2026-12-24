@@ -1,5 +1,24 @@
 {
-  "nav": { "resume": "履歷", "works": "作品", "contact": "聯絡", "lang": "EN", "themeDark": "深色 ◐", "themeLight": "淺色 ◑" },
+  "meta": {
+    "role": "AI 產品工程師・前端工程師",
+    "home": {
+      "title": "張溦珊｜AI 產品工程師・前端工程師（Vue／React）",
+      "description": "張溦珊，台灣的 AI 產品工程師，前端工程師出身。用 Vue 3、React 做 AI Agent 產品，從需求、規格到驗收。這裡有履歷、作品與聯絡方式。"
+    },
+    "resume": {
+      "title": "張溦珊的履歷｜AI 產品工程師・前端工程師",
+      "description": "近 3 年開發經驗，前端工程師出身，現在負責 AI Agent 平台。熟悉 Vue 3、React、WebSocket、Node.js 與 GCP，日常用 Claude Code 與 Codex 協作開發。可下載 PDF。"
+    },
+    "noodle-pos": {
+      "title": "Noodle POS：麵店點餐出單系統｜張溦珊的作品",
+      "description": "為實體麵店打造的點餐與出單系統：前台點餐、廚房三單制出單、每日報表看板。React、Node.js 與 ESC/POS 熱感印表機，從需求訪談到印表機整合一人完成。"
+    },
+    "project-handbook": {
+      "title": "project-handbook：Claude Code 專案手冊 Plugin｜張溦珊的作品",
+      "description": "開源的 Claude Code Plugin：掃描專案的健康度、依賴與測試缺口，再訪談補足程式碼外的知識，產生給人看、也給 AI 讀的專案手冊。"
+    }
+  },
+  "nav": { "resume": "履歷", "works": "作品", "contact": "聯絡", "lang": "EN", "flyTo": "飛往{{planet}}", "planets": { "earth": "地球", "mars": "火星" } },
   "hero": {
     "greet": "こんにちは — 你好，我是",
     "name": "張溦珊",
@@ -111,9 +130,24 @@
   },
   "reveal": { "aria": "頁面載入中" },
   "home": {
+    "earth": {
+      "canvas": "小小的地球，列車沿著鐵道經過工作室、麵店和觀測所",
+      "ride": "坐上列車",
+      "rideShort": "上車",
+      "rideHint": "拖曳看窗外，往下捲就往前開。",
+      "leaveRide": "下車",
+      "leaveRoom": "離開房間"
+    },
+    "mars": {
+      "canvas": "火星上有三座帳篷，一台不鏽鋼皮卡沿著胎痕開過去",
+      "ride": "坐上 Cybertruck",
+      "rideShort": "上車",
+      "rideHint": "拖曳看車窗外，往下捲就往前開。",
+      "leaveRide": "下車",
+      "leaveRoom": "離開帳篷"
+    },
     "role": "AI 產品工程師，前端出身。台灣，遠端優先。",
     "scroll": "往下捲，靠近那個句點",
-    "canvas": "一顆小星球，上面有鐵道和三個微縮房間",
     "planet": {
       "title": [
         "每個重複的任務，",
@@ -155,24 +189,21 @@
     },
     "shop": {
       "kind": "第二站，個人作品",
-      "text": "為實體麵店打造的點餐＋出單系統：前台點餐、廚房三單制出單、每日報表看板。從需求訪談到熱感印表機整合，一人完成。",
-      "order": "點一碗麵"
+      "text": "為實體麵店打造的點餐＋出單系統：前台點餐、廚房三單制出單、每日報表看板。從需求訪談到熱感印表機整合，一人完成。"
     },
     "tower": {
       "kind": "第三站，開源 Claude Code Plugin",
-      "text": "掃描專案的健康度、依賴與測試缺口，再訪談補足程式碼外的知識，寫成一本手冊：同一份資料，給人看，也給 AI 讀。",
-      "scan": "掃描一次"
+      "text": "掃描專案的健康度、依賴與測試缺口，再訪談補足程式碼外的知識，寫成一本手冊：同一份資料，給人看，也給 AI 讀。"
     },
     "contact": "有想法、有職缺，或想聊聊 AI 開發，都歡迎寫信。",
     "enter": "走進去",
     "more": "看作品介紹",
-    "ride": "坐上列車",
-    "leaveRide": "下車",
-    "leaveRoom": "離開房間",
-    "rideHint": "拖曳看窗外，往下捲就往前開。",
     "roomHint": "拖曳環顧，點地板走過去，點東西試試看。"
   },
   "scene": {
+    "map": "火星，三個營地",
+    "taiwan": "台灣",
+    "twin": { "earth": "那是火星，飛過去", "mars": "那是地球，飛過去" },
     "signs": [
       "工作室",
       "麵店",
