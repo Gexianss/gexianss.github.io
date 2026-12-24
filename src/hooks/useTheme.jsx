@@ -6,8 +6,8 @@ const ThemeContext = createContext(null);
 export function ThemeProvider({ children }) {
   const [manual, setManual] = useState(() => localStorage.getItem('theme')); // 'dark' | 'light' | null
   const { pathname } = useLocation();
-  const defaultTheme = pathname === '/' ? 'dark' : 'light';
-  const theme = manual || defaultTheme;
+  // 首頁是夜裡的 3D 世界，固定深色；手動選的主題只用在其他頁
+  const theme = pathname === '/' ? 'dark' : manual || 'light';
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;

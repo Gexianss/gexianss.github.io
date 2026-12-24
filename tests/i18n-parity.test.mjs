@@ -25,3 +25,14 @@ test('字典沒有空字串', () => {
     }
   }
 });
+
+test('3D 首頁與場景文字：中英文的清單長度一致', () => {
+  const shape = (v) =>
+    Array.isArray(v)
+      ? v.map(shape)
+      : v && typeof v === 'object'
+        ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, shape(x)]))
+        : typeof v;
+  assert.deepEqual(shape(zh.home), shape(en.home));
+  assert.deepEqual(shape(zh.scene), shape(en.scene));
+});

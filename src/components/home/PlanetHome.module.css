@@ -1,0 +1,517 @@
+/* 3D 首頁。section 的 transform／opacity／visibility 由 src/world/ 每一幀設定 */
+.home {
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1s;
+}
+
+.home[data-ready] .stage {
+  opacity: 1;
+}
+
+.stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.stage canvas:active {
+  cursor: grabbing;
+}
+
+/* ── 衛星旁的技能 ── */
+.moons {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.moons li {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+}
+
+.moons div {
+  position: absolute;
+  top: 26px;
+  transform: translateX(-50%);
+  width: max-content;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.6;
+  color: rgba(237, 234, 227, 0.78);
+}
+
+.moons b {
+  display: block;
+  font: 600 17px / 1.5 var(--font-serif);
+  color: var(--color-ink);
+}
+
+.moons span {
+  display: block;
+}
+
+/* ── 六站的文字 ── */
+.track {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.track section {
+  position: absolute;
+  inset: 0;
+  padding: 0 6vw;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  will-change: transform;
+}
+
+.track section > * {
+  max-width: 400px;
+}
+
+/* 世界還沒準備好時只顯示開頭 */
+.home:not([data-ready]) .track section:not(.hero) {
+  visibility: hidden;
+}
+
+.track h1,
+.track h2,
+.track p {
+  margin: 0;
+}
+
+.track h2 {
+  font: 600 clamp(30px, 3.4vw, 48px) / 1.2 var(--font-serif);
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.track section > h2 {
+  max-width: none;
+}
+
+:lang(en) .track h2 {
+  font-size: clamp(28px, 2.7vw, 40px);
+  letter-spacing: 0.02em;
+}
+
+.track h2 > span:not(.dot) {
+  display: block;
+}
+
+.track p {
+  color: rgba(237, 234, 227, 0.78);
+  margin-top: 16px;
+}
+
+.track p.kind {
+  color: var(--color-accent);
+  font-size: 14px;
+  margin: 0 0 8px;
+}
+
+.dot {
+  color: var(--color-accent);
+  transition: opacity 0.6s;
+}
+
+/* 3D 星球接手句點的位置 */
+.home[data-ready] .dot {
+  opacity: 0;
+}
+
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+/* 按鈕是厚紙車票：兩側有缺口、底紋是青海波，滑過去會被剪票鉗剪一個口 */
+@property --punch {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0;
+}
+
+.btn,
+.guide p {
+  --paper: #22345f;
+  --print: #e6ebf7;
+  --wave: rgba(169, 193, 242, 0.13);
+  --seigaiha: radial-gradient(
+    circle at 50% 100%,
+    transparent 4px,
+    var(--wave) 4px 5px,
+    transparent 5px 8px,
+    var(--wave) 8px 9px,
+    transparent 9px
+  );
+
+  background:
+    var(--seigaiha) 0 0 / 20px 10px,
+    var(--seigaiha) 10px 5px / 20px 10px,
+    var(--paper);
+  color: var(--print);
+}
+
+.btn {
+  pointer-events: auto;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 3px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  white-space: nowrap;
+  mask:
+    radial-gradient(circle 5px at 0 50%, transparent 96%, #000),
+    radial-gradient(circle 5px at 100% 50%, transparent 96%, #000),
+    radial-gradient(circle var(--punch) at calc(100% - 24px) 100%, transparent 96%, #000);
+  mask-composite: intersect;
+  transition:
+    transform 0.28s cubic-bezier(0.3, 1.6, 0.5, 1),
+    --punch 0.16s 0.06s,
+    filter 0.2s;
+}
+
+/* 主要的那張：紙白車票，右邊有撕線和箭頭 */
+.primary {
+  --paper: #ece5d6;
+  --print: #262420;
+  --wave: rgba(45, 77, 142, 0.15);
+
+  padding-right: 58px;
+  font: 600 16px / 1 var(--font-serif);
+  letter-spacing: 0.1em;
+}
+
+.primary::before {
+  content: '';
+  position: absolute;
+  inset: 7px 40px 7px auto;
+  border-left: 2px dotted rgba(45, 77, 142, 0.55);
+}
+
+.primary::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 5px);
+  right: 16px;
+  width: 9px;
+  height: 9px;
+  border: solid #2d4d8e;
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+
+.btn:hover {
+  --punch: 7px;
+
+  transform: translateY(-3px) rotate(-1.4deg);
+  filter: brightness(1.06);
+}
+
+.btn:active {
+  transform: none;
+}
+
+.home :focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* ── 開頭：沿用原本首頁的排版 ── */
+.track .hero > *,
+.track .contact > * {
+  max-width: none;
+}
+
+.track .greet {
+  font-size: 13px;
+  letter-spacing: 0.45em;
+  margin: 0 0 20px;
+}
+
+.hero h1 {
+  font: 600 clamp(72px, 13vw, 170px) / 1.1 var(--font-serif);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  margin-bottom: 18px;
+}
+
+:lang(en) .hero h1 {
+  font-size: clamp(48px, 8vw, 104px);
+}
+
+.track .enName {
+  font: 700 clamp(30px, 7.4vw, 110px) / 1.1 var(--font-sans);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--color-ink-faint);
+  margin: 0 0 26px;
+}
+
+.track .role {
+  letter-spacing: 0.2em;
+  margin: 0;
+}
+
+:lang(en) .track .role {
+  letter-spacing: 0.04em;
+}
+
+.track .scroll {
+  position: absolute;
+  left: 6vw;
+  bottom: 40px;
+  font-size: 14px;
+  color: rgba(237, 234, 227, 0.6);
+  margin: 0;
+}
+
+.track .contact h2,
+:lang(en) .track .contact h2 {
+  font-size: clamp(32px, 5.2vw, 76px);
+}
+
+/* ── 游標提示、第一人稱的操作列 ── */
+.tip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  padding: 5px 12px;
+  border-radius: 3px;
+  background: #ece5d6;
+  color: var(--color-bg);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.6;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.tip[data-on] {
+  opacity: 1;
+}
+
+.inside {
+  position: fixed;
+  inset: auto 16px 32px;
+  z-index: 55;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+/* 第一人稱的說明列是一整張車票：左邊票面寫說明，右邊的票根是離開按鈕。
+   撕線上下的缺口由兩邊各剪四分之一個圓，合起來剛好是半圓 */
+.guide {
+  display: flex;
+  pointer-events: auto;
+  font-size: 14px;
+  line-height: 1.6;
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.35));
+}
+
+.guide p {
+  --paper: #ece5d6;
+  --print: #262420;
+  --wave: rgba(45, 77, 142, 0.13);
+
+  display: flex;
+  align-items: center;
+  margin: 0;
+  text-wrap: balance;
+  padding: 13px 24px 13px 26px;
+  border-radius: 3px 0 0 3px;
+  mask:
+    radial-gradient(circle 5px at 0 50%, transparent 96%, #000),
+    radial-gradient(circle 6px at 100% 0, transparent 96%, #000),
+    radial-gradient(circle 6px at 100% 100%, transparent 96%, #000);
+  mask-composite: intersect;
+}
+
+.guide .btn {
+  min-height: 50px;
+  padding: 0 24px;
+  border-radius: 0 3px 3px 0;
+  transform-origin: 0 100%;
+  mask:
+    radial-gradient(circle 6px at 0 0, transparent 96%, #000),
+    radial-gradient(circle 6px at 0 100%, transparent 96%, #000),
+    radial-gradient(circle 5px at 100% 50%, transparent 96%, #000);
+  mask-composite: intersect;
+}
+
+.guide .btn::before {
+  content: '';
+  position: absolute;
+  inset: 9px auto 9px 0;
+  border-left: 2px dotted rgba(236, 229, 214, 0.6);
+}
+
+/* 滑過去：票根被撕開一點 */
+.guide .btn:hover {
+  transform: translateX(5px) rotate(2.5deg);
+}
+
+/* 缺口是用 mask 剪的，會把外側的焦點框一起剪掉，所以畫在票面裡 */
+.home .btn:focus-visible {
+  outline-color: var(--print);
+  outline-offset: -6px;
+}
+
+@media (max-width: 1100px) and (min-width: 820px) {
+  .track section > * {
+    max-width: 34vw;
+  }
+
+  .track section > h2 {
+    white-space: normal;
+  }
+}
+
+/* 窄螢幕：場景在上、文字在下 */
+@media (max-width: 819px), (max-aspect-ratio: 85/100) {
+  .track::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 56%;
+    background: linear-gradient(transparent, var(--color-bg) 46%);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .home[data-shade]:not([data-view]) .track::before {
+    opacity: 1;
+  }
+
+  .track section {
+    padding: 0 20px 34px;
+    justify-content: flex-end;
+  }
+
+  .track section > * {
+    max-width: 560px;
+  }
+
+  .track p {
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 1.75;
+  }
+
+  .acts {
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .btn {
+    padding-left: 16px;
+  }
+
+  .btn:not(.primary) {
+    padding-right: 16px;
+  }
+
+  .track .hero,
+  .track .contact {
+    justify-content: center;
+    padding-bottom: 0;
+  }
+
+  .hero h1 {
+    font-size: min(19.5vw, 150px);
+  }
+
+  :lang(en) .hero h1 {
+    font-size: min(8.6vw, 96px);
+  }
+
+  .track .enName {
+    font-size: 7.1vw;
+  }
+
+  .track .greet {
+    letter-spacing: 0.16em;
+  }
+
+  .track .role {
+    letter-spacing: 0.06em;
+    max-width: 320px;
+  }
+
+  .track .scroll {
+    left: 20px;
+    bottom: 34px;
+  }
+
+  :lang(en) .track .contact h2 {
+    font-size: min(7.4vw, 60px);
+  }
+
+  .moons div {
+    top: 16px;
+  }
+
+  .moons b {
+    font-size: 15px;
+  }
+
+  .moons span {
+    display: none;
+  }
+
+  .inside {
+    bottom: 20px;
+  }
+
+  .guide p {
+    padding: 10px 16px 10px 18px;
+    font-size: 13px;
+  }
+
+  .guide .btn:not(.primary) {
+    padding: 0 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage,
+  .dot,
+  .tip,
+  .btn,
+  .track::before {
+    transition: none;
+  }
+}

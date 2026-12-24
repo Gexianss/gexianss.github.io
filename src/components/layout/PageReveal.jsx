@@ -8,12 +8,14 @@ import styles from './PageReveal.module.css';
 const MIN_DISPLAY = 400; // 最少顯示，避免快取命中時閃一下
 const MAX_WAIT = 4000; // 上限，網路再慢也不卡死
 
-// 開場簾幕：停在畫面上「直到字型與作品縮圖載好」（或逾時），再掀開進主畫面。
+// 開場簾幕：停在畫面上「直到字型與作品縮圖載好、hold 放開」（或逾時），再掀開進主畫面。
 // 不用 sessionStorage——以資源是否就緒為準，所以重新整理/慢網路時一樣會等。
-export default function PageReveal() {
+export default function PageReveal({ hold = false }) {
   const reduced = prefersReducedMotion();
   const [done, setDone] = useState(reduced);
-  const [lift, setLift] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [late, setLate] = useState(false);
+  const lift = late || (loaded && !hold);
 
   useEffect(() => {
     if (reduced) return;
@@ -31,16 +33,17 @@ export default function PageReveal() {
           }),
       );
     const ready = Promise.all([document.fonts.ready, ...imgs]);
-    const timeout = new Promise((res) => setTimeout(res, MAX_WAIT));
+    const timer = setTimeout(() => setLate(true), MAX_WAIT);
 
-    Promise.race([ready, timeout]).then(() => {
+    ready.then(() => {
       if (cancelled) return;
       const wait = Math.max(0, MIN_DISPLAY - (performance.now() - start));
-      setTimeout(() => !cancelled && setLift(true), wait);
+      setTimeout(() => !cancelled && setLoaded(true), wait);
     });
 
     return () => {
       cancelled = true;
+      clearTimeout(timer);
     };
   }, [reduced]);
 

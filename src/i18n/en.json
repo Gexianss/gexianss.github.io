@@ -109,5 +109,158 @@
       { "area": "Backend & Ops", "name": "Version Control", "items": "Git · GitLab · git-flow" }
     ]
   },
-  "reveal": { "aria": "Loading" }
+  "reveal": { "aria": "Loading" },
+  "home": {
+    "role": "AI product engineer with a frontend background. Taiwan, remote-first.",
+    "scroll": "Scroll down, toward the full stop",
+    "canvas": "A tiny planet with a railway and three miniature rooms",
+    "planet": {
+      "title": [
+        "Every repetitive task",
+        "deserves automation"
+      ],
+      "text": [
+        "Nearly 3 years in development. I started in frontend and now build AI agent products, from requirements and specs, through directing AI to build them, to final acceptance.",
+        "I cut cloud migration from one month to 3–5 days, and half-day routine work to under 10 minutes."
+      ]
+    },
+    "moons": [
+      {
+        "name": "Frontend",
+        "items": [
+          "Vue 3 / React",
+          "ECharts / D3.js"
+        ]
+      },
+      {
+        "name": "AI",
+        "items": [
+          "Agents / RAG / MCP",
+          "Claude Code / Codex"
+        ]
+      },
+      {
+        "name": "Backend & Ops",
+        "items": [
+          "Node.js / WebSocket",
+          "GCP / Docker / CI·CD"
+        ]
+      }
+    ],
+    "studio": {
+      "kind": "First stop: what I do now",
+      "title": "The Studio",
+      "text": "I build an AI agent platform at Profet AI. I own the requirements and specs up front and the acceptance at the end. In between, I direct several AIs working in parallel.",
+      "resume": "Full resume"
+    },
+    "shop": {
+      "kind": "Second stop: side project",
+      "text": "An ordering and ticket-printing system built for a real noodle shop: counter ordering, three-ticket kitchen printing and a daily report dashboard. Done solo, from interviews to thermal printer integration.",
+      "order": "Order noodles"
+    },
+    "tower": {
+      "kind": "Third stop: open-source Claude Code plugin",
+      "text": "It scans a project for health, dependencies and test gaps, interviews you for what the code can't say, then writes a handbook. One source, readable by people and by AI.",
+      "scan": "Run a scan"
+    },
+    "contact": "Have an idea, an opening, or just want to talk about building with AI? Write to me.",
+    "enter": "Step inside",
+    "more": "About this work",
+    "ride": "Board the train",
+    "leaveRide": "Get off",
+    "leaveRoom": "Leave the room",
+    "rideHint": "Drag to look out the window. Scroll down to move on.",
+    "roomHint": "Drag to look around. Click the floor to walk, or click things to try them."
+  },
+  "scene": {
+    "signs": [
+      "Studio",
+      "Noodle Shop",
+      "Observatory"
+    ],
+    "studio": {
+      "tabs": [
+        [
+          "Needs",
+          "Spec"
+        ],
+        [
+          "In parallel",
+          "In parallel"
+        ],
+        [
+          "Review",
+          "Tests"
+        ]
+      ],
+      "checks": [
+        "Who is this for?",
+        "What needs approval?",
+        "What does done look like?",
+        "What if it fails?"
+      ],
+      "results": [
+        "Ready to merge",
+        "All passed"
+      ],
+      "board": [
+        "Needs",
+        "Spec",
+        "Accept"
+      ],
+      "note": "AI does the middle. I own both ends.",
+      "screen": "Switch the screens",
+      "lamp": "Desk lamp",
+      "cat": "Pet the cat",
+      "meow": "Meow",
+      "chair": "Spin the chair"
+    },
+    "shop": {
+      "open": [
+        "Today",
+        "OPEN"
+      ],
+      "tickets": [
+        "Kitchen",
+        "Takeout",
+        "Receipt"
+      ],
+      "table": "Table 5",
+      "items": [
+        "Noodles",
+        "Egg",
+        "Greens"
+      ],
+      "sample": "Sample ticket",
+      "order": "Order noodles",
+      "orderSay": "One order, three tickets",
+      "print": "Print tickets",
+      "printSay": "Kitchen, takeout, receipt",
+      "curtain": "Lift the curtain"
+    },
+    "tower": {
+      "human": "For people",
+      "machine": "For AI",
+      "chapters": [
+        "Architecture",
+        "Dependencies",
+        "Test gaps",
+        "Freshness"
+      ],
+      "cards": [
+        "Deps",
+        "Tests",
+        "Design",
+        "Interview",
+        "History",
+        "Types"
+      ],
+      "flip": "Turn the page",
+      "flipSay": "One source, two readers",
+      "flipBack": "Back to the start",
+      "scan": "Scan a project",
+      "scanSay": "Scanning",
+      "globe": "Spin the globe"
+    }
+  }
 }

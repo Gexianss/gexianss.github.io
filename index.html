@@ -4,11 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- 首次繪製前先套用主題，避免 loading 簾幕閃一下另一個主題的藍。
-         須與 useTheme.jsx 同邏輯：localStorage 沒值時首頁預設 dark、內頁 light -->
+         須與 useTheme.jsx 同邏輯：首頁固定 dark，內頁看 localStorage、沒值就 light -->
     <script>
       (function () {
         try {
-          var t = localStorage.getItem('theme') || (location.pathname === '/' ? 'dark' : 'light');
+          var t = location.pathname === '/' ? 'dark' : localStorage.getItem('theme') || 'light';
           document.documentElement.dataset.theme = t;
         } catch (e) {}
       })();
@@ -20,7 +20,7 @@
     <link rel="alternate" type="application/json" href="/resume.json" title="履歷（JSON Resume 格式）" />
     <link rel="alternate" type="text/plain" href="/llms.txt" title="AI 導覽（llms.txt）" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;600&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;600&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet" />
     <title>張溦珊｜AI 產品工程師</title>
   </head>
   <body>

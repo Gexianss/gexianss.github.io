@@ -1,49 +1,22 @@
-import { useRef, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
-import { useHorizontalScroll } from '../../hooks/useHorizontalScroll.js';
-import FixedUI from '../layout/FixedUI.jsx';
-import PageReveal from '../layout/PageReveal.jsx';
-import GlowLayer from './GlowLayer.jsx';
-import GradualBlur from '../common/GradualBlur.jsx';
-import HeroPanel from './HeroPanel.jsx';
-import AboutPanel from './AboutPanel.jsx';
-import WorkPanel from './WorkPanel.jsx';
-import ContactPanel from './ContactPanel.jsx';
-import { works } from '../../data/works.js';
-import styles from './HomePage.module.css';
+import { useState } from 'react';
+import PlanetHome from './PlanetHome.jsx';
+import ClassicHome from './ClassicHome.jsx';
 
+// 只有軟體模擬、沒有硬體加速時也算跑不動：3D 會慢到整頁卡住
+function hasFastWebGL() {
+  try {
+    const gl = document
+      .createElement('canvas')
+      .getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    return Boolean(gl);
+  } catch {
+    return false;
+  }
+}
+
+// 首頁：跑得動 WebGL 就看 3D 世界，不行就看平面版
 export default function HomePage() {
-  const trackRef = useRef(null);
-  const barRef = useRef(null);
-  const glowRef = useRef(null);
-  const { scrollToEl } = useHorizontalScroll({ trackRef, barRef, glowRef });
-  const { hash } = useLocation();
-
-  useEffect(() => {
-    if (hash) scrollToEl(document.querySelector(hash));
-  }, [hash]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  return (
-    <div className={styles.viewport}>
-      <PageReveal />
-      <FixedUI onNavigateSection={(id) => scrollToEl(document.getElementById(id))} />
-      <GlowLayer ref={glowRef} />
-      <div className={styles.track} ref={trackRef}>
-        <HeroPanel />
-        <AboutPanel />
-        {works.map((w, i) => (
-          <WorkPanel key={w.slug} work={w} id={i === 0 ? 'works' : undefined} />
-        ))}
-        <ContactPanel id="contact" />
-      </div>
-      <div className={styles.progress}>
-        <div className={styles.bar} ref={barRef} />
-      </div>
-      <div className={styles.hint} aria-hidden="true">
-        SCROLL →
-      </div>
-      <GradualBlur side="left" />
-      <GradualBlur side="right" />
-    </div>
-  );
+  const [flat, setFlat] = useState(() => !hasFastWebGL());
+  return flat ? <ClassicHome /> : <PlanetHome onFail={() => setFlat(true)} />;
 }
