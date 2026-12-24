@@ -13,7 +13,10 @@ function personJsonLd() {
     transformIndexHtml() {
       const zh = JSON.parse(readFileSync('src/i18n/zh.json', 'utf8'));
       const en = JSON.parse(readFileSync('src/i18n/en.json', 'utf8'));
-      const skills = [...new Set(zh.resume.skillGroups.flatMap((g) => g.items.split(' · ')))];
+      // 有 note 的分組（例如由 AI 撰寫的語言）不算本人專長，不列入 knowsAbout
+      const skills = [
+        ...new Set(zh.resume.skillGroups.filter((g) => !g.note).flatMap((g) => g.items.split(' · '))),
+      ];
       const person = {
         '@context': 'https://schema.org',
         '@type': 'Person',
@@ -50,7 +53,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['llms.txt', 'resume.json'],
       manifest: {
-        name: '張溦珊｜前端工程師',
+        name: '張溦珊｜AI 產品工程師',
         short_name: '張溦珊',
         description: '張溦珊的履歷與作品集',
         lang: 'zh-Hant',

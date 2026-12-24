@@ -6,6 +6,9 @@ const { works } = await import('../src/data/works.js');
 
 const SITE = 'https://gexianss.github.io';
 
+// 「2026.07 — 至今」→ 在職中不輸出 endDate（JSON Resume 規範）
+const toDate = (s) => (/^\d{4}\.\d{2}$/.test(s) ? s.replace('.', '-') : undefined);
+
 const resume = {
   $schema: 'https://raw.githubusercontent.com/jsonresume/resume-schema/master/schema.json',
   basics: {
@@ -20,13 +23,13 @@ const resume = {
   work: zh.resume.jobs.map((j, i) => ({
     name: j.company,
     position: j.title,
-    startDate: j.period.split(' — ')[0].replace('.', '-'),
-    endDate: j.period.split(' — ')[1].replace('.', '-'),
+    startDate: toDate(j.period.split(' — ')[0]),
+    endDate: toDate(j.period.split(' — ')[1]),
     highlights: j.points,
     summary: en.resume.jobs[i].points.join(' / '),
   })),
   skills: zh.resume.skillGroups.map((g) => ({
-    name: g.name,
+    name: g.note ? `${g.name}（${g.note}）` : g.name,
     keywords: g.items.split(' · '),
   })),
   projects: works.map((w) => ({
@@ -42,7 +45,7 @@ const resume = {
   meta: { canonical: `${SITE}/resume.json`, lastModified: new Date().toISOString().slice(0, 10) },
 };
 
-const llms = `# ${zh.resume.title}（Chang Wei-Shan）— 前端工程師
+const llms = `# ${zh.resume.title}（Chang Wei-Shan）— ${zh.resume.subtitle.split('／')[0].trim()}
 
 > 這是張溦珊的個人求職網站。本檔案供 AI 工具快速理解網站結構與內容。
 

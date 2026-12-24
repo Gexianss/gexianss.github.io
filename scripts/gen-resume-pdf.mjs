@@ -40,10 +40,22 @@ function template({ dict, expHead, skillHead }) {
 
   const skills = r.skillGroups
     .map(
-      (g) => `
+      (g, i) => `
+      ${g.area !== r.skillGroups[i - 1]?.area ? `<tr><th colspan="2" class="area">${esc(g.area)}</th></tr>` : ''}
       <tr>
         <th>${esc(g.name)}</th>
-        <td>${esc(g.items)}</td>
+        <td>${esc(g.items)}${g.note ? `<div class="note">${esc(g.note)}</div>` : ''}</td>
+      </tr>`,
+    )
+    .join('');
+
+  const impact = r.impact.rows
+    .map(
+      (row) => `
+      <tr>
+        <td>${esc(row.task)}</td>
+        <td>${esc(row.before)}</td>
+        <td class="after">${esc(row.after)}</td>
       </tr>`,
     )
     .join('');
@@ -149,6 +161,20 @@ function template({ dict, expHead, skillHead }) {
     border-top: 1px solid var(--line);
   }
   .skills td { padding: 6px 0; color: var(--ink-muted); border-top: 1px solid var(--line); }
+  .skills tr { break-inside: avoid; }
+  .skills .area {
+    width: auto;
+    padding: 12px 0 4px;
+    font-family: var(--serif);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+    border-top: 0;
+    break-after: avoid;
+  }
+  .note { font-size: 10px; color: var(--ink-faint); }
+  .impact th { width: auto; border-top: 0; }
+  .impact .after { font-weight: 500; color: var(--accent); }
   .block { margin-bottom: 18px; }
 </style>
 </head>
@@ -160,6 +186,14 @@ function template({ dict, expHead, skillHead }) {
   <h1 class="name">${esc(r.title)}<span class="dot">。</span></h1>
   <div class="subtitle">${esc(r.subtitle)}</div>
   <p class="summary">${esc(r.summary)}</p>
+
+  <div class="block">
+    <div class="sec-head"><span class="zh">${esc(r.impact.title)}</span><span class="en">Impact</span></div>
+    <table class="skills impact">
+      <thead><tr><th>${esc(r.impact.task)}</th><th>${esc(r.impact.before)}</th><th>${esc(r.impact.after)}</th></tr></thead>
+      <tbody>${impact}</tbody>
+    </table>
+  </div>
 
   <div class="block">
     <div class="sec-head"><span class="zh">${esc(expHead)}</span><span class="en">Experience</span></div>

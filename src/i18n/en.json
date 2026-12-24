@@ -3,16 +3,16 @@
   "hero": {
     "greet": "Hello — I'm",
     "name": "Chang Wei-Shan",
-    "enName": "FRONTEND ENGINEER",
-    "role": "Frontend Engineer — FRONTEND × FULL-STACK × AI TOOLING / REMOTE-FIRST, TAIWAN",
+    "enName": "AI PRODUCT ENGINEER",
+    "role": "AI Product Engineer — AI AGENT × FRONTEND × AI TOOLING / REMOTE-FIRST, TAIWAN",
     "motto": "Every repetitive task deserves automation",
     "scrollHint": "SCROLL →"
   },
   "about": {
     "zh": "About",
     "en": "About",
-    "text": "2.5 years of development experience, growing from frontend into full-stack and DevOps: React and Node.js are my daily tools, WebSocket real-time systems and IoT monitoring are my home turf, and I can take a product from its first line of code to GCP deployment with zero-downtime CI/CD on my own. I'm also deep into AI-driven development — using Claude Code, MCP and automated workflows to turn half-day tasks into ten minutes.",
-    "keywords": ["React / Vite", "Node.js / Express", "WebSocket", "GCP / Docker / CI·CD", "Grafana / ELK", "D3.js", "MQTT / Modbus", "Claude Code / MCP"]
+    "text": "Nearly 3 years of development experience. I started in frontend and now build AI agent products, from requirements and specs through directing AI implementation to final acceptance. Vue 3 and React are my main tools, and I've also shipped WebSocket real-time systems, IoT monitoring and GCP deployments. Day to day I run several AI agents in parallel with Claude Code, Codex, Herdr and Multica. I've cut cloud migration from one month to 3–5 days, and half-day routine tasks to under 10 minutes.",
+    "keywords": ["Vue 3 / React", "AI Agent / RAG / MCP", "Claude Code / Codex", "Herdr / Multica", "WebSocket", "GCP / Docker / CI·CD", "ECharts / D3.js", "MQTT / Modbus"]
   },
   "works": {
     "zh": "Works",
@@ -31,12 +31,6 @@
       "title": "project-handbook",
       "desc": "A dual-audience project handbook generator: scans code health, dependencies and test gaps, interviews for knowledge outside the code, and outputs an HTML handbook for humans plus structured data for AI.",
       "detail": "My first published Claude Code plugin. Core design: template/data separation, diff-driven audits (a manifest records the baseline commit to save tokens), and per-page freshness markers. One data source renders both human-readable HTML and AI-readable markdown/JSON."
-    },
-    "iot-monitoring": {
-      "label": "IoT Monitoring — Professional Work",
-      "title": "IoT Monitoring ×3",
-      "desc": "Three large monitoring systems delivered independently within six months: WebSocket real-time data, JSMpeg video streaming, D3.js live charts, integrating MQTT and Modbus protocols.",
-      "detail": "Includes a power-meter monitor (Modbus upload with real-time frontend display — a one-week upgrade estimate delivered in two days) and a smart lighting controller (a WebSocket broadcast locking mechanism that resolves multi-user control conflicts). Company projects without public source; presented as architecture walkthroughs."
     }
   },
   "contact": {
@@ -51,9 +45,28 @@
     "en": "Resume",
     "download": "Download PDF",
     "title": "Chang Wei-Shan",
-    "subtitle": "Frontend Engineer / Full-Stack / AI Tooling",
-    "summary": "2.5 years of frontend development experience spanning frontend (React / SCSS / Vite), backend (Node.js / Express) and cloud deployment (GCP Cloud Run / GitLab CI/CD). Experienced in WebSocket real-time systems and IoT monitoring, with hands-on DevOps and observability (Grafana, ELK). An early adopter of AI tooling with deep command of Claude Code, MCP servers, and Agent/Hook development.",
+    "subtitle": "AI Product Engineer / Frontend Background / Multi-Agent Development",
+    "summary": "Nearly 3 years of development experience with a frontend background, now building features for an AI agent platform from requirements and specs to acceptance. Skilled in Vue 3, React and WebSocket real-time systems, with hands-on Node.js backend, GCP deployment, CI/CD and observability experience. I work daily with Claude Code and Codex alongside Herdr and Multica, directing multiple AI agents through development, review and verification while I own the requirements and final acceptance.",
+    "impact": {
+      "title": "Impact", "task": "Work", "before": "Before", "after": "Now",
+      "rows": [
+        { "task": "Cloud migration (packaged as a Claude Code Skill)", "before": "1 month", "after": "3–5 days" },
+        { "task": "Routine tasks (automated with Skills / MCP)", "before": "Half a day", "after": "Under 10 minutes" }
+      ]
+    },
     "jobs": [
+      {
+        "company": "Profet AI",
+        "title": "FDE (Forward Deployed Engineer)",
+        "period": "2026.07 — Present",
+        "points": [
+          "Build features for an AI agent platform from requirements and specs to acceptance; Vue 3 on the frontend, with backend code (Java / Go) written by AI against my specs and acceptance checks",
+          "Contributed to building agents and workflows through conversation: AI only edits drafts, and changes take effect after user confirmation; the workflow part went from planning to the test environment in 7 days",
+          "Planned a platform CLI that lets agents operate the platform by command, and defined which operations require user confirmation; finalized spec to first-phase merge in 3 days",
+          "Use Herdr to split requirements into tasks that multiple agents build in parallel in separate worktrees, and Multica to hand work between agents for development, review and verification",
+          "Built free-form dashboard layout, conversation sharing and permissions, and remote agent management; handled XSS protection and stale data when switching quickly"
+        ]
+      },
       {
         "company": "Infinite Creativity Co., Ltd.",
         "title": "Frontend Engineer (Full-stack / DevOps)",
@@ -63,7 +76,7 @@
           "Led the company's first cloud migration: K3s for dev/test, GCP Cloud Run for production, zero-downtime deploys via GitLab CI/CD + Docker",
           "Systematized the migration into a Claude Code Skill, cutting later products' cloud migration from one month to 3–5 days",
           "Introduced Grafana + ELK log visualization; replaced Jaeger with Pino to cut monitoring resource costs",
-          "Led internal Claude Code training; built Figma MCP for the design team; packaged repetitive work into Skills/MCP, turning half-day tasks into under 10 minutes"
+          "Led internal Claude Code training; introduced Figma MCP to the design team; packaged repetitive work into Skills/MCP, turning half-day tasks into under 10 minutes"
         ]
       },
       {
@@ -78,14 +91,22 @@
       }
     ],
     "skillGroups": [
-      { "name": "Frontend", "items": "React · SCSS · Vite · Webpack · jQuery" },
-      { "name": "Backend / API", "items": "Node.js · Express · WebSocket · Redis · REST API" },
-      { "name": "Cloud / DevOps", "items": "GCP Cloud Run · K3s · Docker · GitLab CI/CD" },
-      { "name": "Monitoring / Logs", "items": "Grafana · ELK Stack · Filebeat · Logstash · Pino" },
-      { "name": "IoT Protocols", "items": "MQTT · Modbus · JSMpeg" },
-      { "name": "Data Viz", "items": "D3.js" },
-      { "name": "AI Tooling", "items": "Claude Code · MCP Server · Agent · Hook · Figma MCP" },
-      { "name": "Version Control", "items": "Git · GitLab · git-flow" }
+      { "area": "Frontend", "name": "Frameworks", "items": "Vue 3 · Pinia · Vuetify · React" },
+      { "area": "Frontend", "name": "Build & Styling", "items": "Vite · Webpack · SCSS · CSS Modules · Design Tokens" },
+      { "area": "Frontend", "name": "Complex UI", "items": "Streaming chat · Flow canvas (Vue Flow) · Code editor (Monaco) · Drag-and-drop layout" },
+      { "area": "Frontend", "name": "Data Viz", "items": "ECharts · D3.js · Mermaid · Recharts" },
+      { "area": "Frontend", "name": "Quality", "items": "Vitest · MSW · Playwright · XSS protection · i18n" },
+      { "area": "AI", "name": "AI Products", "items": "Agent tool calling · Multi-agent collaboration · Human-in-the-loop · Knowledge base (RAG) · MCP · A2A" },
+      { "area": "AI", "name": "AI Evaluation", "items": "Single- and multi-turn tests · Unconfirmed-write checks · Live-model acceptance" },
+      { "area": "AI", "name": "AI Dev Tools", "items": "Claude Code · Codex · Herdr · Multica · Figma MCP" },
+      { "area": "AI", "name": "AI Tooling", "items": "Claude Code Skill · Claude Code Plugin · Claude Code Hook" },
+      { "area": "AI", "name": "AI Workflow", "items": "Task breakdown · Parallel multi-agent development · Cross-review · Internal training" },
+      { "area": "Backend & Ops", "name": "Backend / API", "items": "Node.js · Express · WebSocket · Redis · REST API" },
+      { "area": "Backend & Ops", "name": "Built with AI", "items": "Java / Spring Boot · Go", "note": "Code written by AI; I own requirements, specs and acceptance" },
+      { "area": "Backend & Ops", "name": "Cloud / DevOps", "items": "GCP Cloud Run · K3s · Docker · GitLab CI/CD" },
+      { "area": "Backend & Ops", "name": "Monitoring / Logs", "items": "Grafana · ELK Stack · Filebeat · Logstash · Pino" },
+      { "area": "Backend & Ops", "name": "IoT Protocols", "items": "MQTT · Modbus · JSMpeg" },
+      { "area": "Backend & Ops", "name": "Version Control", "items": "Git · GitLab · git-flow" }
     ]
   },
   "reveal": { "aria": "Loading" }

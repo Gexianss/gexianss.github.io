@@ -2,7 +2,7 @@
 
 [![Deploy](https://github.com/Gexianss/gexianss.github.io/actions/workflows/deploy.yml/badge.svg)](https://github.com/Gexianss/gexianss.github.io/actions/workflows/deploy.yml)
 
-> 嗨，我是張溦珊，一位前端工程師。這是我的個人網站，也是我的履歷與作品集。
+> 嗨，我是張溦珊，一位前端出身的 AI 產品工程師。這是我的個人網站，也是我的履歷與作品集。
 
 **🌐 Live:** https://gexianss.github.io
 

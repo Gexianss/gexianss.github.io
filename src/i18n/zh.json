@@ -3,16 +3,16 @@
   "hero": {
     "greet": "こんにちは — 你好，我是",
     "name": "張溦珊",
-    "enName": "FRONTEND ENGINEER",
-    "role": "前端工程師 — FRONTEND × FULL-STACK × AI TOOLING ／ REMOTE-FIRST, TAIWAN",
+    "enName": "AI PRODUCT ENGINEER",
+    "role": "AI 產品工程師 — AI AGENT × FRONTEND × AI TOOLING ／ REMOTE-FIRST, TAIWAN",
     "motto": "每個重複的任務，都值得被自動化",
     "scrollHint": "SCROLL →"
   },
   "about": {
     "zh": "關於",
     "en": "About",
-    "text": "2.5 年開發經驗，從前端出發、往全端與 DevOps 延伸：React 與 Node.js 是日常，WebSocket 即時系統與 IoT 監控是擅長的戰場，產品從第一行程式碼到 GCP 上雲、CI/CD 零停機部署都能獨立完成。同時深度投入 AI 驅動開發——用 Claude Code、MCP 與自動化工作流，把半天的工作變成十分鐘。",
-    "keywords": ["React / Vite", "Node.js / Express", "WebSocket", "GCP / Docker / CI·CD", "Grafana / ELK", "D3.js", "MQTT / Modbus", "Claude Code / MCP"]
+    "text": "近 3 年開發經驗，前端出身，現在做 AI Agent 產品：從需求、規格、指揮 AI 實作，一路做到驗收。Vue 3 與 React 是主力，也做過 WebSocket 即時系統、IoT 監控與 GCP 上雲。日常用 Claude Code、Codex、Herdr 與 Multica，同時帶多個 AI Agent 開發。曾把產品上雲從一個月縮短到 3～5 天，把半天的例行工作縮短到 10 分鐘內。",
+    "keywords": ["Vue 3 / React", "AI Agent / RAG / MCP", "Claude Code / Codex", "Herdr / Multica", "WebSocket", "GCP / Docker / CI·CD", "ECharts / D3.js", "MQTT / Modbus"]
   },
   "works": {
     "zh": "作品",
@@ -31,12 +31,6 @@
       "title": "project-handbook",
       "desc": "雙受眾專案手冊產生器：掃描程式碼健康度、依賴與測試缺口，訪談補足程式碼外的知識，輸出給人看的 HTML 手冊＋給 AI 讀的結構化資料。",
       "detail": "第一個公開發布的 Claude Code plugin。核心設計：模板與資料分離、diff 驅動稽核（manifest 記錄基準 commit 以節省 token）、每頁新鮮度標記。同一份資料同時輸出人類可讀的 HTML 與 AI 可讀的 markdown/JSON。"
-    },
-    "iot-monitoring": {
-      "label": "IoT Monitoring — Professional Work",
-      "title": "IoT 監控系統 ×3",
-      "desc": "半年內獨立交付三套大型監控系統：WebSocket 即時數據、JSMpeg 影像串流、D3.js 即時圖表，整合 MQTT 與 Modbus 通訊協定。",
-      "detail": "包含電表監控（Modbus 上傳、前端即時呈現，兩天完成原估一週的升級）與智慧燈光控制（WebSocket 廣播鎖定機制解決多使用者搶控衝突）。公司專案無公開原始碼，以架構說明呈現。"
     }
   },
   "contact": {
@@ -51,9 +45,28 @@
     "en": "Resume",
     "download": "下載 PDF",
     "title": "張溦珊",
-    "subtitle": "前端工程師 ／ 全端開發 ／ AI 工具整合",
-    "summary": "擁有 2.5 年前端開發經驗，技術橫跨前端（React / SCSS / Vite）、後端（Node.js / Express）及雲端部署（GCP Cloud Run / GitLab CI/CD）。熟悉 WebSocket 即時通訊系統開發與 IoT 監控應用，具備完整的 DevOps 與可觀測性（Grafana、ELK）實戰能力。積極擁抱 AI 工具，深度掌握 Claude Code、MCP Server、Agent/Hook 開發。",
+    "subtitle": "AI 產品工程師 ／ 前端出身 ／ 多 Agent 協作開發",
+    "summary": "近 3 年開發經驗，前端出身，目前負責 AI Agent 平台的功能開發，從需求、規格到驗收。熟悉 Vue 3、React 與 WebSocket 即時系統，也有 Node.js 後端、GCP 上雲、CI/CD 與監控的實戰經驗。日常以 Claude Code、Codex 搭配 Herdr、Multica，同時指揮多個 AI Agent 開發、審查與驗證，由我把關需求與最後驗收。",
+    "impact": {
+      "title": "成效", "task": "工作", "before": "以往", "after": "現在",
+      "rows": [
+        { "task": "產品上雲（流程做成 Claude Code Skill）", "before": "一個月", "after": "3～5 天" },
+        { "task": "例行任務（以 Skill／MCP 自動化）", "before": "半天", "after": "10 分鐘內" }
+      ]
+    },
     "jobs": [
+      {
+        "company": "杰倫智能 Profet AI",
+        "title": "FDE（Forward Deployed Engineer）",
+        "period": "2026.07 — 至今",
+        "points": [
+          "負責 AI Agent 平台的功能開發，從需求、規格到驗收；前端以 Vue 3 為主，後端（Java／Go）由 AI 撰寫，我負責規格與驗收",
+          "參與「用對話建立 Agent 與流程」：AI 只改草稿，使用者確認後才生效；其中建立流程的功能，從規劃到部署測試環境 7 天完成",
+          "規劃平台 CLI，讓 Agent 用指令操作平台，並訂出哪些操作必須經使用者確認；從規格定案到第一階段合併 3 天完成",
+          "用 Herdr 把需求拆成任務，讓多個 Agent 在獨立 worktree 平行開發；用 Multica 讓 Agent 接力開發、審查與驗證",
+          "開發儀表板自由排版、對話分享與權限、遠端 Agent 管理等介面，處理 XSS 防護與快速切換時的資料錯置"
+        ]
+      },
       {
         "company": "無限創意有限公司",
         "title": "前端工程師（前後端／DevOps）",
@@ -63,7 +76,7 @@
           "主導首個產品上雲：K3s 開發測試環境＋GCP Cloud Run 正式環境，GitLab CI/CD + Docker 零停機自動部署",
           "將上雲流程系統化為 Claude Code Skill，後續產品上雲時間從一個月縮短至 3～5 天",
           "導入 Grafana + ELK 日誌可視化；以 Pino 取代 Jaeger 降低監控資源成本",
-          "主導公司內部 Claude Code 教育訓練；建立 Figma MCP 協助設計流程轉換；以 Skill/MCP 將半天任務縮短至 10 分鐘內"
+          "主導公司內部 Claude Code 教育訓練；導入 Figma MCP 協助設計流程轉換；以 Skill/MCP 將半天任務縮短至 10 分鐘內"
         ]
       },
       {
@@ -78,14 +91,22 @@
       }
     ],
     "skillGroups": [
-      { "name": "前端", "items": "React · SCSS · Vite · Webpack · jQuery" },
-      { "name": "後端 / API", "items": "Node.js · Express · WebSocket · Redis · REST API" },
-      { "name": "雲端 / DevOps", "items": "GCP Cloud Run · K3s · Docker · GitLab CI/CD" },
-      { "name": "監控 / 日誌", "items": "Grafana · ELK Stack · Filebeat · Logstash · Pino" },
-      { "name": "IoT 通訊", "items": "MQTT · Modbus · JSMpeg" },
-      { "name": "資料視覺化", "items": "D3.js" },
-      { "name": "AI 工具", "items": "Claude Code · MCP Server · Agent · Hook · Figma MCP" },
-      { "name": "版本控制", "items": "Git · GitLab · git-flow" }
+      { "area": "前端", "name": "框架", "items": "Vue 3 · Pinia · Vuetify · React" },
+      { "area": "前端", "name": "建置與樣式", "items": "Vite · Webpack · SCSS · CSS Modules · Design Tokens" },
+      { "area": "前端", "name": "複雜介面", "items": "串流對話 · 流程畫布（Vue Flow） · 程式碼編輯器（Monaco） · 拖曳排版" },
+      { "area": "前端", "name": "資料視覺化", "items": "ECharts · D3.js · Mermaid · Recharts" },
+      { "area": "前端", "name": "品質", "items": "Vitest · MSW · Playwright · XSS 防護 · 多語系" },
+      { "area": "AI", "name": "AI 產品開發", "items": "Agent 工具呼叫 · 多 Agent 協作 · 人工確認機制 · 知識庫（RAG） · MCP · A2A" },
+      { "area": "AI", "name": "AI 評測", "items": "單句與多輪考題測試 · 未確認寫入檢查 · 真模型驗收" },
+      { "area": "AI", "name": "AI 開發工具", "items": "Claude Code · Codex · Herdr · Multica · Figma MCP" },
+      { "area": "AI", "name": "AI 工具開發", "items": "Claude Code Skill · Claude Code Plugin · Claude Code Hook" },
+      { "area": "AI", "name": "AI 開發流程", "items": "需求拆任務 · 多 Agent 平行開發 · 交叉審查 · 內部教育訓練" },
+      { "area": "後端與維運", "name": "後端 / API", "items": "Node.js · Express · WebSocket · Redis · REST API" },
+      { "area": "後端與維運", "name": "以 AI 開發", "items": "Java / Spring Boot · Go", "note": "程式由 AI 撰寫，我負責需求、規格與驗收" },
+      { "area": "後端與維運", "name": "雲端 / DevOps", "items": "GCP Cloud Run · K3s · Docker · GitLab CI/CD" },
+      { "area": "後端與維運", "name": "監控 / 日誌", "items": "Grafana · ELK Stack · Filebeat · Logstash · Pino" },
+      { "area": "後端與維運", "name": "IoT 通訊", "items": "MQTT · Modbus · JSMpeg" },
+      { "area": "後端與維運", "name": "版本控制", "items": "Git · GitLab · git-flow" }
     ]
   },
   "reveal": { "aria": "頁面載入中" }

@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import FixedUI from '../layout/FixedUI.jsx';
@@ -11,6 +12,7 @@ export default function ResumePage() {
   const { t, i18n } = useTranslation();
   const jobs = t('resume.jobs', { returnObjects: true });
   const skillGroups = t('resume.skillGroups', { returnObjects: true });
+  const impactRows = t('resume.impact.rows', { returnObjects: true });
   const lang = i18n.language === 'en' ? 'en' : 'zh';
   return (
     <motion.main
@@ -45,6 +47,28 @@ export default function ResumePage() {
         <p className={styles.summary}>{t('resume.summary')}</p>
       </Reveal>
 
+      <SectionHead zh={t('resume.impact.title')} en="Impact" />
+      <Reveal>
+        <table className={`${styles.skills} ${styles.impact}`}>
+          <thead>
+            <tr>
+              <th>{t('resume.impact.task')}</th>
+              <th>{t('resume.impact.before')}</th>
+              <th>{t('resume.impact.after')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {impactRows.map((row) => (
+              <tr key={row.task}>
+                <td>{row.task}</td>
+                <td>{row.before}</td>
+                <td className={styles.after}>{row.after}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Reveal>
+
       <SectionHead zh={t('resume.zh')} en="Experience" />
       <div className={styles.timeline}>
         {jobs.map((job, i) => (
@@ -67,11 +91,23 @@ export default function ResumePage() {
       <Reveal>
         <table className={styles.skills}>
           <tbody>
-            {skillGroups.map((g) => (
-              <tr key={g.name}>
-                <th>{g.name}</th>
-                <td>{g.items}</td>
-              </tr>
+            {skillGroups.map((g, i) => (
+              <Fragment key={g.name}>
+                {g.area !== skillGroups[i - 1]?.area && (
+                  <tr>
+                    <th colSpan={2} scope="colgroup" className={styles.area}>
+                      {g.area}
+                    </th>
+                  </tr>
+                )}
+                <tr>
+                  <th scope="row">{g.name}</th>
+                  <td>
+                    {g.items}
+                    {g.note && <div className={styles.note}>{g.note}</div>}
+                  </td>
+                </tr>
+              </Fragment>
             ))}
           </tbody>
         </table>
