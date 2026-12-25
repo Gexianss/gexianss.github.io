@@ -96,10 +96,15 @@ function painter() {
   };
 }
 
-export function makePlanet(scene) {
+export function* makePlanet(scene) {
   for (const k in PAL.outdoor) T[k].flatShading = true;
   T.tent.side = T.band.side = THREE.DoubleSide;
-  const { g, spot, pen: o, many } = makeGround(scene, { heightAt, paint: painter(), detail: 64 });
+  const {
+    g,
+    spot,
+    pen: o,
+    many,
+  } = yield* makeGround(scene, { heightAt, paint: painter(), detail: 64 });
   const dir = V();
   const free = (a, z, pad = 0) =>
     !ROOM_AT.some((r) => near(a, r) * R < 6.4 + pad && z > -7 - pad && z < 5.4) &&

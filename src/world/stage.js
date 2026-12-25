@@ -1,15 +1,17 @@
 // 舞台：畫布、燈光、後製。
-// 對外只要說「現在離地表多近、照哪個房間、哪裡要清楚」，陰影、移軸模糊、泛光、自動降解析度都在這裡。
+// 對外只要說「現在是誰的天色、離地表多近、照哪個房間、哪裡要清楚」，陰影、移軸模糊、泛光、自動降解析度都在這裡。
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { PAL, V } from './kit.js';
+import { BG, V, blend } from './kit.js';
 import { ease, lerp } from './motion.js';
 import { R } from './ground.js';
 import { SUN } from './sky.js';
+
+export const WHOLE = 27; // 照亮整顆星球要多大一片
 
 /* 移軸模糊：畫面上下糊掉，看起來像微縮模型 */
 const tiltShift = {
@@ -41,18 +43,17 @@ export function makeStage(container) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(PAL.bg);
+  scene.background = new THREE.Color(BG);
   const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 9000);
 
-  /* 燈 */
-  const { shine } = PAL;
-  const hemi = new THREE.HemisphereLight(PAL.sky, PAL.ground, 1);
-  const key = new THREE.DirectionalLight(PAL.key, 2);
+  /* 燈。顏色和亮度由 mood() 決定 */
+  let shine = null;
+  const hemi = new THREE.HemisphereLight();
+  const key = new THREE.DirectionalLight();
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
   key.shadow.bias = -0.0005;
-  key.shadow.normalBias = 0.04;
-  const rim = new THREE.DirectionalLight(PAL.rim, 1); // 落日那一側的光，勾出輪廓
+  const rim = new THREE.DirectionalLight(); // 落日那一側的光，勾出輪廓
   rim.position.copy(SUN).setY(0.22).multiplyScalar(60);
   scene.add(hemi, key, key.target, rim);
   // 兩盞燈跟著目前的房間走，燈的數量固定，材質就不用重新編譯
@@ -103,6 +104,7 @@ export function makeStage(container) {
   };
 
   const from = V();
+  let gone = false;
   return {
     canvas,
     renderer,
@@ -115,10 +117,22 @@ export function makeStage(container) {
       size = [w, h];
       fit();
     },
-    /* up：0 看整顆星球，1 站在地表。room 是目前最近的房間，close 是離它多近 */
-    light(up, room, close) {
+    /* 天色：a、b 兩顆星球的配色混在一起，k 是 b 佔多少 */
+    mood(a, b, k) {
+      blend(hemi.color, a.sky, b.sky, k);
+      blend(hemi.groundColor, a.ground, b.ground, k);
+      blend(key.color, a.key, b.key, k);
+      blend(rim.color, a.rim, b.rim, k);
+      shine = { from: a.shine.from.map((v, i) => lerp(v, b.shine.from[i], k)) };
+      for (const name of ['hemi', 'hemiFar', 'key', 'keyFar', 'rim', 'span'])
+        shine[name] = lerp(a.shine[name], b.shine[name], k);
+    },
+    /* up：0 看整顆星球，1 站在地表。room 是目前最近的房間，close 是離它多近；
+       at：照著哪裡；reach：從太空看時要照多大一片（飛行途中要涵蓋兩顆） */
+    light({ up, room, close, at, reach }) {
       const far = 1 - up;
-      const span = lerp(27, shine.span, up);
+      const span = lerp(reach, shine.span, up);
+      const deep = Math.max(1, span / WHOLE); // 照得越大，燈要退得越遠
       const cam = key.shadow.camera;
       if (Math.abs(cam.right - span) > 0.2) {
         Object.assign(cam, {
@@ -127,15 +141,16 @@ export function makeStage(container) {
           top: span,
           bottom: -span,
           near: 1,
-          far: 90,
+          far: 90 * deep,
         });
         cam.updateProjectionMatrix();
+        key.shadow.normalBias = 0.04 * deep;
       }
       hemi.intensity = shine.hemi * (1 + far * shine.hemiFar);
       key.intensity = shine.key * (1 + far * shine.keyFar);
       rim.intensity = shine.rim * up + 0.5;
-      key.target.position.set(0, lerp(0, R, up), 0);
-      key.position.copy(key.target.position).add(from.fromArray(shine.from));
+      key.target.position.set(at.x, at.y + lerp(0, R, up), at.z);
+      key.position.copy(key.target.position).addScaledVector(from.fromArray(shine.from), deep);
       lamps.forEach((l, i) => {
         room.g.localToWorld(l.position.copy(room.lamps[i]));
         l.intensity = room.power[i] * (i ? room.power1 : 1) * ease(close) * up * 1.5;
@@ -152,7 +167,35 @@ export function makeStage(container) {
       composer.render();
       pace(seconds);
     },
+    /* 第一次出現之前，先把著色器、貼圖、形狀都送進顯示卡，出場時才不會頓 */
+    async warm(object) {
+      const tiny = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType });
+      const eye = new THREE.PerspectiveCamera(35, 1, 1, 1000);
+      eye.position.z = 160; // 整顆都在鏡頭裡
+      eye.updateMatrixWorld();
+      /* 偷偷讓它出現一下，畫到看不見的地方 */
+      const aside = (fn) => {
+        if (gone) return undefined;
+        const seen = object.visible;
+        object.visible = true;
+        renderer.setRenderTarget(tiny);
+        const result = fn();
+        renderer.setRenderTarget(null);
+        object.visible = seen;
+        return result;
+      };
+      await aside(() => renderer.compileAsync(object, eye, scene));
+      const maps = new Set();
+      object.traverse((o) => o.material?.map && maps.add(o.material.map));
+      for (const map of maps) {
+        await new Promise(requestAnimationFrame); // 一幀一張，不搶畫面
+        if (!gone) renderer.initTexture(map);
+      }
+      aside(() => renderer.render(scene, eye));
+      tiny.dispose();
+    },
     dispose() {
+      gone = true;
       scene.traverse((o) => {
         o.geometry?.dispose();
         o.shadow?.map?.dispose();

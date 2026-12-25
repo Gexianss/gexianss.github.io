@@ -36,12 +36,15 @@ export const dirOf = (a, z, out = V()) => {
 /* 赤道這一圈一定是平地，路和三站才放得下。回傳 0～1 */
 export const beltAt = (d) => clamp((8.3 - Math.abs(d.z * R - 0.5)) / 2.2);
 
+const BATCH = 24000; // 捏幾個頂點就先喘口氣
+
 /**
+ * 分步執行（generator）：捏地形很花時間，每個 yield 都可以先讓畫面更新。
  * @param {object} o
  * @param {(d: THREE.Vector3) => number} o.heightAt 單位方向 → 離標準球面多高
  * @param {(color: THREE.Color, d: THREE.Vector3, h: number) => void} o.paint 每一片三角形的顏色
  */
-export function makeGround(scene, { heightAt, paint, detail = 60 }) {
+export function* makeGround(scene, { heightAt, paint, detail = 60 }) {
   const g = group(scene);
   const geo = new THREE.IcosahedronGeometry(R, detail);
   const pos = geo.attributes.position;
@@ -49,6 +52,7 @@ export function makeGround(scene, { heightAt, paint, detail = 60 }) {
   const d = V();
   const seen = new Map(); // 三角形不共用頂點，同一點只算一次
   for (let i = 0; i < pos.count; i++) {
+    if (i % BATCH === 0) yield;
     d.fromBufferAttribute(pos, i).normalize();
     const id = `${d.x.toFixed(4)},${d.y.toFixed(4)},${d.z.toFixed(4)}`;
     if (!seen.has(id)) seen.set(id, heightAt(d));
@@ -57,10 +61,12 @@ export function makeGround(scene, { heightAt, paint, detail = 60 }) {
     pos.setXYZ(i, d.x, d.y, d.z);
   }
   geo.computeVertexNormals();
+  yield;
   const col = new THREE.BufferAttribute(new Float32Array(pos.count * 3), 3);
   geo.setAttribute('color', col);
   const color = new THREE.Color();
   for (let i = 0; i < hs.length; i += 3) {
+    if (i % BATCH === 0) yield;
     d.fromBufferAttribute(pos, i).normalize();
     paint(color, d, (hs[i] + hs[i + 1] + hs[i + 2]) / 3);
     const j = 0.95 + hash(i, 1, 2) * 0.1;

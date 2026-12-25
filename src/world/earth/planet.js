@@ -77,8 +77,12 @@ function painter() {
   };
 }
 
-export function makePlanet(scene) {
-  const { g, spot, pen, many } = makeGround(scene, { heightAt, paint: painter(), detail: 64 });
+export function* makePlanet(scene) {
+  const { g, spot, pen, many } = yield* makeGround(scene, {
+    heightAt,
+    paint: painter(),
+    detail: 64,
+  });
   const dir = V();
 
   const free = (a, z) =>

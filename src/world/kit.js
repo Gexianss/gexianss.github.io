@@ -17,36 +17,84 @@ export const rnd = (a = 1, b) => {
 };
 export const pick = (a) => a[Math.floor(rnd(a.length))];
 
-// 目前這顆星球的配色（各星球資料夾裡的 palette.js），加上兩邊共用的底色與文字色
-export const PAL = { bg: '#1c1b19', ink: '#edeae3' };
-// 戶外材質：每顆星球用到的不一樣，由 setPalette 建立
-export const T = { window: new THREE.MeshBasicMaterial({ color: '#ffd98f' }) };
+/* ───────── 一顆星球一套：配色、材質、亂數 ─────────
+   PAL 配色（各星球的 palette.js）、T 戶外材質、W 室內材質，都是「現在換上的那一套」。
+   飛行途中兩顆星球會同時出現，各用各的材質才不會互相染色 */
+export const PAL = {};
+export const T = {};
+export const W = {};
+export const BG = '#1c1b19'; // 太空的底色，每顆星球都一樣
+
 const S = (color, o) => new THREE.MeshStandardMaterial({ color, roughness: 0.8, ...o });
-// 室內材質。main／light／deep／leaf／led 跟著星球換色
-export const W = {
+const outdoor = (palette) => {
+  const made = { window: new THREE.MeshBasicMaterial({ color: '#ffd98f' }) };
+  for (const name in palette.outdoor) made[name] = S(palette.outdoor[name], { roughness: 0.92 });
+  return made;
+};
+const indoor = (palette) => ({
   wood: S('#8f7657'),
   woodD: S('#5d4a37'),
   paper: S('#e8e1d3'),
   white: S('#f6f3ec'),
   ink: S('#262420'),
-  main: S('#2d4d8e'),
-  light: S('#7e9cd8'),
-  deep: S('#1c2747'),
-  leaf: S('#4c6cad'),
+  main: S(palette.main),
+  light: S(palette.light),
+  deep: S(palette.deep),
+  leaf: S(palette.leaf),
   metal: S('#a9a59b', { roughness: 0.8, metalness: 0.1 }),
   brass: S('#c8a565', { roughness: 0.4, metalness: 0.4 }),
   yolk: S('#e2b25c'),
   steelD: S('#4b4a48', { roughness: 0.5 }),
   lamp: new THREE.MeshBasicMaterial({ color: '#ffdf9f' }),
-  led: new THREE.MeshBasicMaterial({ color: '#a9c1f2' }),
+  led: new THREE.MeshBasicMaterial({ color: palette.tint }),
+});
+
+const swap = (live, next) => {
+  for (const key in live) delete live[key];
+  Object.assign(live, next);
 };
-function setPalette(palette) {
-  Object.assign(PAL, palette);
-  for (const name in palette.outdoor) {
-    T[name] = new THREE.MeshStandardMaterial({ color: palette.outdoor[name], roughness: 0.92 });
+let worn = null;
+const wear = (outfit) => {
+  worn = outfit;
+  swap(PAL, outfit.colors);
+  swap(T, outfit.outdoor);
+  swap(W, outfit.indoor);
+};
+/* 回傳 dress(fn)：換上這顆星球的那一套做完 fn，再換回原本的 */
+export function makeOutfit(palette) {
+  const own = {
+    colors: palette,
+    outdoor: outdoor(palette),
+    indoor: indoor(palette),
+    seed: SEED,
+    dress(fn) {
+      if (worn === own) return fn();
+      const [before, keep] = [worn, seed];
+      wear(own);
+      seed = own.seed;
+      try {
+        return fn();
+      } finally {
+        own.seed = seed;
+        seed = keep;
+        wear(before);
+      }
+    },
+  };
+  return own.dress;
+}
+worn = { colors: {}, outdoor: {}, indoor: {}, dress: (fn) => fn() }; // 還沒有星球的時候
+
+/* 兩顆星球的顏色混在一起，k 是 b 佔多少 */
+const other = new THREE.Color();
+export const blend = (color, a, b, k) => color.set(a).lerp(other.set(b), k);
+
+/* 分步做的工作（generator）一口氣做完 */
+export function finish(steps) {
+  for (;;) {
+    const { done, value } = steps.next();
+    if (done) return value;
   }
-  for (const name of ['main', 'light', 'deep', 'leaf']) W[name].color.set(palette[name]);
-  W.led.color.set(palette.tint);
 }
 
 export const group = (parent, x = 0, y = 0, z = 0) => {
@@ -145,11 +193,12 @@ export function draw(w, h, fn) {
     t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
+  const { dress } = worn; // 之後重畫也要用這顆星球的顏色
   t.redraw = () => {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.globalAlpha = 1;
     g.clearRect(0, 0, w, h);
-    fn(g, w, h);
+    dress(() => fn(g, w, h));
     t.needsUpdate = true;
   };
   t.redraw();
@@ -212,9 +261,8 @@ export const runTweens = (dt) => {
   }
 };
 
-/* 重新建立世界之前歸零，不留上一次的補間和貼圖，並換上這顆星球的配色 */
-export function resetKit(palette) {
-  setPalette(palette);
+/* 重新建立世界之前歸零，不留上一次的補間和貼圖 */
+export function resetKit() {
   seed = SEED;
   tweens.clear();
   redraws.clear();

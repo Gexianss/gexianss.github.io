@@ -921,10 +921,11 @@ function observatory(room, site) {
   return r;
 }
 
-/* 蓋好三間房，放到星球上的三個站 */
+/* 蓋好三間房，放到星球上的三個站。分步執行，一步一間 */
 const MAKE = [studio, noodleShop, observatory];
-export function makeRooms(ground, shells) {
-  return shells.map((shell, i) => {
+export function* makeRooms(ground, shells) {
+  const rooms = [];
+  for (const [i, shell] of shells.entries()) {
     const g = group(ground.g);
     const site = shell(g);
     const room = MAKE[i](g, site);
@@ -933,16 +934,20 @@ export function makeRooms(ground, shells) {
     const c = Math.sqrt(GLOBE * GLOBE - 1.69);
     g.position.set(Math.sin(ROOM_AT[i]) * c, Math.cos(ROOM_AT[i]) * c, -1.3);
     const { update } = room;
-    return Object.assign(room, {
-      g,
-      floor: site.y0,
-      walk: site.walk,
-      lamps: site.lamps,
-      power: site.power,
-      update(dt, t) {
-        update(dt, t);
-        site.tick?.(t);
-      },
-    });
-  });
+    rooms.push(
+      Object.assign(room, {
+        g,
+        floor: site.y0,
+        walk: site.walk,
+        lamps: site.lamps,
+        power: site.power,
+        update(dt, t) {
+          update(dt, t);
+          site.tick?.(t);
+        },
+      }),
+    );
+    yield;
+  }
+  return rooms;
 }

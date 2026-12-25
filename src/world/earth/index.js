@@ -9,14 +9,12 @@ import { makeTrain } from './train.js';
 export const earth = {
   palette,
   framing: { wide: 21.5, narrow: 9.6, lift: 2.35 },
-  build(scene) {
-    const ground = makePlanet(scene);
-    return {
-      ground,
-      rooms: makeRooms(ground, houses),
-      ride: makeTrain(scene),
-      track: TRACK_R,
-      moons: [moon(1.7), station(), probe()],
-    };
+  *build(parent) {
+    const ground = yield* makePlanet(parent);
+    yield;
+    const rooms = yield* makeRooms(ground, houses);
+    const ride = makeTrain(parent);
+    yield;
+    return { ground, rooms, ride, track: TRACK_R, moons: [moon(1.7), station(), probe()] };
   },
 };

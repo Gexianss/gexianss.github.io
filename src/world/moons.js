@@ -86,34 +86,36 @@ const PLACES = [
   { angle: 1.0, orbit: 1.42, spin: 0.1 },
   { angle: -0.62, orbit: 1.4, spin: -0.13 },
 ];
-/* bodies：三個造型；labels：對應的文字元素（同一個 <ul> 的三個 <li>） */
-export function makeOrbits(scene, bodies, list) {
+/* bodies：三個造型 */
+export function makeOrbits(parent, bodies) {
   const moons = PLACES.map((place, i) => {
     const ring = new THREE.Mesh(
       new THREE.TorusGeometry(R * place.orbit, 0.035, 4, 160),
       new THREE.MeshBasicMaterial({ color: PAL.orbit, transparent: true, depthWrite: false }),
     );
-    const g = group(scene);
+    const g = group(parent);
     g.add(bodies[i]);
     g.traverse((o) => (o.castShadow = false));
-    scene.add(ring);
-    return { ...place, g, ring, label: list.children[i] };
+    parent.add(ring);
+    return { ...place, g, ring };
   });
   const at = V();
-  /* show：0 看不到，1 完全出現 */
-  return ({ show, time, camera, w, h, narrow }) => {
+  /* show：0 看不到，1 完全出現。labels：{ list 三個 <li> 的 <ul>, w, h, narrow }，沒給就不管文字 */
+  return ({ show, time, camera, labels }) => {
     const k = ease(clamp(show));
-    for (const m of moons) {
+    moons.forEach((m, i) => {
       const a = m.angle + (reduced ? 0 : Math.sin(time * 0.12 + m.angle) * 0.05);
       m.g.visible = m.ring.visible = k > 0.01;
       m.g.position.set(Math.cos(a) * R * m.orbit, Math.sin(a) * R * m.orbit, 3);
       m.g.rotation.y = time * m.spin;
       m.g.scale.setScalar(Math.max(0.001, k));
       m.ring.material.opacity = k * 0.24;
-      at.copy(m.g.position).project(camera);
+      if (!labels) return;
+      const { list, w, h, narrow } = labels;
+      m.g.getWorldPosition(at).project(camera);
       const x = clamp(((at.x + 1) / 2) * w, 40, w - (narrow ? 40 : 92));
-      m.label.style.transform = `translate(${x}px,${((1 - at.y) / 2) * h}px)`;
-    }
-    list.style.opacity = clamp(k * 2 - 1);
+      list.children[i].style.transform = `translate(${x}px,${((1 - at.y) / 2) * h}px)`;
+    });
+    if (labels) labels.list.style.opacity = clamp(k * 2 - 1);
   };
 }

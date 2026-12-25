@@ -21,8 +21,9 @@ export function makeJourney({ spacer, last, on }) {
       spacer.style.height = `${height + seg * last}px`;
       window.scrollTo(0, keep * seg);
     },
-    /* 臨界阻尼：跟手、停手就停 */
-    update(dt) {
+    /* 臨界阻尼：跟手、停手就停。held：先停在原地，放開後再跟上 */
+    update(dt, held) {
+      if (held) return void (journey.v = 0);
       const raw = clamp(window.scrollY / seg, 0, last);
       if (reduced) journey.s = raw;
       else [journey.s, journey.v] = damp(journey.s, raw, journey.v, 0.13, dt);

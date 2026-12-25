@@ -9,14 +9,17 @@ import { makeTruck } from './truck.js';
 export const mars = {
   palette,
   framing: { wide: 25, narrow: 11, lift: 2.05 },
-  build(scene, renderer) {
-    const ground = makePlanet(scene);
-    return {
-      ground,
-      rooms: makeRooms(ground, camps),
-      ride: makeTruck(scene, renderer, ground.g),
-      track: TRACK_R,
-      moons: [asteroid(1.65, 1.3, 1.25, '#a88470'), probe(), asteroid(1.3, 4.1, 1.12, '#c3a288')],
-    };
+  *build(parent, renderer) {
+    const ground = yield* makePlanet(parent);
+    yield;
+    const rooms = yield* makeRooms(ground, camps);
+    const ride = makeTruck(parent, renderer, ground.g);
+    yield;
+    const moons = [
+      asteroid(1.65, 1.3, 1.25, '#a88470'),
+      probe(),
+      asteroid(1.3, 4.1, 1.12, '#c3a288'),
+    ];
+    return { ground, rooms, ride, track: TRACK_R, moons };
   },
 };

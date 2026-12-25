@@ -46,6 +46,8 @@ for (const name of planets) {
 test('共用的 3D 程式不判斷自己在哪顆星球', () => {
   for (const file of [
     'createWorld',
+    'globe',
+    'flight',
     'rooms',
     'visitor',
     'stage',

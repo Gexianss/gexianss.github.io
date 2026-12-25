@@ -4,7 +4,6 @@ import Link from '../common/LocalLink.jsx';
 import FixedUI from '../layout/FixedUI.jsx';
 import PageReveal from '../layout/PageReveal.jsx';
 import ui from '../layout/FixedUI.module.css';
-import Voyage from './Voyage.jsx';
 import { usePlanetWorld } from './usePlanetWorld.js';
 import ticket from '../common/Ticket.module.css';
 import styles from './PlanetHome.module.css';
@@ -25,16 +24,7 @@ function EnterButton({ children, onClick }) {
 // 世界怎麼載入、怎麼換星球在 usePlanetWorld；畫面與捲動在 src/world/。
 export default function PlanetHome({ onFail }) {
   const { t } = useTranslation();
-  const {
-    root,
-    theme,
-    from,
-    view,
-    rideable,
-    phase,
-    act: call,
-    toSection,
-  } = usePlanetWorld({ onFail });
+  const { root, theme, view, rideable, phase, act: call, toSection } = usePlanetWorld({ onFail });
   const here = (key) => t(`home.${theme}.${key}`); // 每顆星球說法不同的文案
 
   const lines = (key) => t(key, { returnObjects: true });
@@ -59,9 +49,10 @@ export default function PlanetHome({ onFail }) {
     >
       <PageReveal hold={phase === 'opening'} />
       <div className={styles.stage} data-part="stage" role="img" aria-label={here('canvas')} />
-      <AnimatePresence>
-        {phase === 'flying' && <Voyage key="voyage" from={from} to={theme} />}
-      </AnimatePresence>
+      {/* 只給螢幕報讀器：正要飛往哪裡 */}
+      <p className={styles.spoken} role="status">
+        {phase === 'flying' && t('nav.flyTo', { planet: t(`nav.planets.${theme}`) })}
+      </p>
 
       <ul className={styles.moons} data-part="moons">
         {lines('home.moons').map((m) => (

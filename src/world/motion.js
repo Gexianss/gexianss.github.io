@@ -46,3 +46,29 @@ export function damp(current, target, velocity, time, dt) {
   const temp = (velocity + omega * change) * dt;
   return [target + (change + temp) * decay, (velocity - omega * temp) * decay];
 }
+
+/* 三次貝茲緩動，跟 CSS 的 cubic-bezier 一樣 */
+export function bezier(x1, y1, x2, y2) {
+  const at = (a, b, t) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
+  return (x) => {
+    if (x <= 0 || x >= 1) return clamp(x);
+    let [lo, hi] = [0, 1];
+    for (let i = 0; i < 24; i++) {
+      const mid = (lo + hi) / 2;
+      if (at(x1, x2, mid) < x) lo = mid;
+      else hi = mid;
+    }
+    return at(y1, y2, (lo + hi) / 2);
+  };
+}
+
+/* 平滑縮放平移（van Wijk & Nuij，地圖 flyTo 的算法）：拉遠、平移、再靠近同時進行，
+   眼睛感覺到的速度全程一樣。peak 是最遠時拉到幾倍。
+   回傳的函式：進度 0～1 → [平移了多少 0～1, 鏡頭距離是原本的幾倍] */
+export function zoomPan(peak) {
+  const r = Math.acosh(peak);
+  return (k) => {
+    const x = lerp(-r, r, k);
+    return [0.5 + Math.tanh(x) / Math.tanh(r) / 2, peak / Math.cosh(x)];
+  };
+}
